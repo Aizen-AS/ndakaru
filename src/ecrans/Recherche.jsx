@@ -48,7 +48,7 @@ export default function Recherche({ prefs, theme, setTheme, onTrouve, onAnnuler,
       }
     }
     api
-      .rejoindre(prefs, elargi)
+      .rejoindre(prefsEffectives, elargi)
       .then((r) => {
         traiter(r)
         if (!fini.current) {
@@ -79,7 +79,7 @@ export default function Recherche({ prefs, theme, setTheme, onTrouve, onAnnuler,
   useEffect(() => {
     if (!relache && prefs.cherche !== 'tous' && Date.now() - debutRecherche.current >= ATTENTE_AVANT_AUTRE_GENRE * 1000) setRelache(true)
     if (!elargi && secondes >= ATTENTE_AVANT_ELARGIR) setElargi(true)
-  }, [elargi, secondes])
+  }, [elargi, secondes, relache, prefs.cherche])
 
   return (
     <div className="ecran large">
