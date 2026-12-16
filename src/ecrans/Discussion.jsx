@@ -149,7 +149,7 @@ export default function Discussion({ prefs, salon, onFin, onSuivant, onQuitter }
     canal.current?.send({ type: 'broadcast', event: 'msg', payload: { texte: r.texte } })
     ajouter({ de: 'moi', texte: r.texte })
     if (r.masque) {
-      ajouter({ de: 'sys', alerte: true, texte: 'Une partie de ton message a été masquée : les numéros, liens, pseudos et insultes ne sont pas autorisés.' })
+      ajouter({ de: 'sys', alerte: true, texte: 'Une partie de ton message a été masquée : les insultes ne sont pas autorisées.' })
     }
   }
 

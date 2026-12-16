@@ -5,8 +5,8 @@ export function Regles() {
   return (
     <div className="texte-regles">
       <p><b>Ndakaru est réservé aux personnes de 18 ans et plus.</b></p>
-      <p>1. Respecte l'autre : pas d'insultes, pas de harcèlement.</p>
-      <p>2. Pas de numéro, de lien ni de pseudo de réseau social : ils sont masqués automatiquement.</p>
+      <p>1. Respecte l'autre : pas d'insultes (elles sont masquées automatiquement), pas de harcèlement.</p>
+      <p>2. Tu peux échanger ton numéro ou ton pseudo si tu le souhaites. Ne partage jamais un code Wave ou Orange Money, ni un code reçu par SMS.</p>
       <p>3. Pas de contenu sexuel, pas de demande d'argent.</p>
       <p>4. Signale tout abus avec le drapeau ⚑. Les appareils signalés plusieurs fois sont exclus.</p>
     </div>
