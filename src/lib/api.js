@@ -52,6 +52,14 @@ export const api = {
   ping: (ville) => rpc('ping', { p_token: jeton(), p_ville: ville }).catch(() => {}),
   enLigne: (ville) => rpc('en_ligne', { p_ville: ville }),
   avis: (salon, valeur) => rpc('donner_avis', { p_token: jeton(), p_salon: salon, p_valeur: valeur }),
+  // Statistiques anonymes (jamais bloquant)
+  compter: (type, valeur = 0) => rpc('compter', { p_token: jeton(), p_type: type, p_valeur: Math.round(valeur) }).catch(() => {}),
+  // Anti-robot : envoie le jeton Cloudflare Turnstile à la fonction serveur
+  verifierHumain: async (token) => {
+    const { data, error } = await supabase.functions.invoke('verifier-humain', { body: { token, jeton: jeton() } })
+    if (error || !data?.ok) throw error || new Error('vérification refusée')
+    return true
+  },
   signaler: (salon, motif, transcription) =>
     rpc('signaler', { p_token: jeton(), p_salon: salon, p_motif: motif, p_transcription: transcription }),
 }

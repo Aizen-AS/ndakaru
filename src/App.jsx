@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { lire, ecrire } from './lib/api.js'
+import { lire, ecrire, api } from './lib/api.js'
 import Accueil from './ecrans/Accueil.jsx'
 import Recherche from './ecrans/Recherche.jsx'
 import Discussion from './ecrans/Discussion.jsx'
@@ -24,6 +24,11 @@ export default function App() {
     ecrire('ndk-prefs', prefs)
   }, [prefs])
 
+  // Statistiques : un visiteur unique par jour
+  useEffect(() => {
+    api.compter('visite')
+  }, [])
+
   useEffect(() => {
     document.documentElement.dataset.theme = theme
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'clair' ? '#f7f7f5' : '#121212')
@@ -40,6 +45,7 @@ export default function App() {
           onTrouve={(salon) => setVue({ nom: 'discussion', salon })}
           onAnnuler={() => setVue({ nom: 'accueil' })}
           onExclu={(jusqua) => setVue({ nom: 'accueil', exclu: jusqua })}
+          onRobot={() => setVue({ nom: 'accueil', verifier: true })}
         />
       )
     case 'discussion':
@@ -65,6 +71,6 @@ export default function App() {
     case 'landing':
       return <Landing onCommencer={() => setVue({ nom: 'accueil' })} />
     default:
-      return <Accueil {...commun} exclu={vue.exclu} onCommencer={() => setVue({ nom: 'recherche' })} />
+      return <Accueil key={vue.verifier ? 'v' : 'a'} {...commun} exclu={vue.exclu} verifier={vue.verifier} onCommencer={() => setVue({ nom: 'recherche' })} />
   }
 }

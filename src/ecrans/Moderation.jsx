@@ -11,6 +11,7 @@ export default function Moderation() {
   const [msg, setMsg] = useState('')
   const [statut, setStatut] = useState('nouveau')
   const [liste, setListe] = useState(null)
+  const [onglet, setOnglet] = useState('signalements')
 
   useEffect(() => {
     document.documentElement.dataset.theme = 'sombre'
@@ -70,6 +71,13 @@ export default function Moderation() {
         <button className="lien" onClick={() => supabase.auth.signOut()}>Déconnexion</button>
       </div>
       <div className="seg" style={{ marginTop: 14 }}>
+        {[['signalements', 'Signalements'], ['stats', 'Statistiques']].map(([v, l]) => (
+          <button key={v} className={onglet === v ? 'on' : ''} onClick={() => setOnglet(v)}>{l}</button>
+        ))}
+      </div>
+      {onglet === 'stats' && <Statistiques />}
+      {onglet === 'signalements' && <>
+      <div className="seg" style={{ marginTop: 10 }}>
         {[['nouveau', 'À traiter'], ['exclu', 'Exclus'], ['classe', 'Classés']].map(([v, l]) => (
           <button key={v} className={statut === v ? 'on' : ''} onClick={() => setStatut(v)}>{l}</button>
         ))}
@@ -105,6 +113,65 @@ export default function Moderation() {
           )}
         </div>
       ))}
+      </>}
     </div>
+  )
+}
+
+const dureeTexte = (s) => (s >= 60 ? `${Math.floor(s / 60)} min ${String(Math.round(s % 60)).padStart(2, '0')} s` : `${Math.round(s)} s`)
+
+function Statistiques() {
+  const [jours, setJours] = useState(null)
+  const [erreur, setErreur] = useState('')
+  useEffect(() => {
+    supabase.rpc('mod_stats', { p_jours: 14 }).then(({ data, error }) => {
+      if (error) setErreur(error.message === 'accès refusé' ? 'Ce compte n\'est pas modérateur.' : error.message)
+      else setJours(data || [])
+    })
+  }, [])
+  if (erreur) return <p className="mt">{erreur}</p>
+  if (!jours) return <p className="mt">Chargement…</p>
+
+  const v = (j, t, k = 'n') => j.stats?.[t]?.[k] || 0
+  const total = (t, k = 'n', n = 7) => jours.slice(0, n).reduce((a, j) => a + v(j, t, k), 0)
+  const dureeMoy = total('fin') ? total('fin', 'somme') / total('fin') : 0
+  const msgMoy = total('discussion') ? total('messages', 'somme') / total('discussion') : 0
+  const cartes = [
+    ['Visiteurs uniques', total('visiteur')],
+    ['Discussions', total('discussion')],
+    ['Durée moyenne', dureeTexte(dureeMoy)],
+    ['Messages par discussion', msgMoy.toFixed(1)],
+    ['Contacts demandés', total('contact_demande')],
+    ['Contacts envoyés', total('contact_envoye')],
+    ['Parties de jeux', total('jeu')],
+  ]
+  return (
+    <>
+      <div className="lab">7 DERNIERS JOURS</div>
+      <div className="stats-cartes">
+        {cartes.map(([l, n]) => (
+          <div key={l} className="carte"><div className="mt petit">{l}</div><div className="stat-chiffre">{n}</div></div>
+        ))}
+      </div>
+      <div className="lab">PAR JOUR</div>
+      <div className="carte" style={{ overflowX: 'auto' }}>
+        <table className="stats-table">
+          <thead><tr><th>Jour</th><th>Visiteurs</th><th>Discussions</th><th>Durée moy.</th><th>Contacts</th><th>Jeux</th></tr></thead>
+          <tbody>
+            {jours.map((j) => (
+              <tr key={j.jour}>
+                <td>{new Date(j.jour).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })}</td>
+                <td>{v(j, 'visiteur')}</td>
+                <td>{v(j, 'discussion')}</td>
+                <td>{v(j, 'fin') ? dureeTexte(v(j, 'fin', 'somme') / v(j, 'fin')) : '–'}</td>
+                <td>{v(j, 'contact_envoye')}</td>
+                <td>{v(j, 'jeu')}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt petit">Aucune donnée personnelle : seulement des compteurs par jour.</p>
+    </>
   )
 }

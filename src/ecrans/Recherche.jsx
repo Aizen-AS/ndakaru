@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import { api } from '../lib/api.js'
 import { EnTete } from './Accueil.jsx'
 import { alerteTrouve } from '../lib/appareil.js'
+import { oublierVerification } from '../lib/humain.js'
 
 const ATTENTE_AVANT_ANNONCE = 15 // secondes dans sa zone avant d'annoncer l'élargissement
 const DELAI_ELARGISSEMENT = 10 // secondes d'annonce avant d'élargir
 
-export default function Recherche({ prefs, theme, setTheme, onTrouve, onAnnuler, onExclu }) {
+export default function Recherche({ prefs, theme, setTheme, onTrouve, onAnnuler, onExclu, onRobot }) {
   const [elargi, setElargi] = useState(prefs.zone === 'Monde')
   const [secondes, setSecondes] = useState(0)
   const [rester, setRester] = useState(false)
@@ -26,6 +27,11 @@ export default function Recherche({ prefs, theme, setTheme, onTrouve, onAnnuler,
         clearInterval(poll)
         alerteTrouve()
         onTrouve(r)
+      } else if (r.statut === 'robot') {
+        fini.current = true
+        clearInterval(poll)
+        oublierVerification()
+        onRobot()
       } else if (r.statut === 'exclu') {
         fini.current = true
         clearInterval(poll)

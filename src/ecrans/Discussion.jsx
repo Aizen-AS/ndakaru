@@ -56,9 +56,21 @@ export default function Discussion({ prefs, salon, onFin, onSuivant, onQuitter }
     }
   }
 
+  // Statistiques anonymes : durée et nombre de messages envoyés
+  const debutDiscussion = useRef(0)
+  const nbEnvoyes = useRef(0)
+  const statsEnvoyees = useRef(false)
+  const envoyerStats = () => {
+    if (statsEnvoyees.current || !debutDiscussion.current) return
+    statsEnvoyees.current = true
+    api.compter('fin', (Date.now() - debutDiscussion.current) / 1000)
+    api.compter('messages', nbEnvoyes.current)
+  }
+
   const terminer = (raison, prevenir = true) => {
     if (termine.current) return
     termine.current = true
+    envoyerStats()
     if (prevenir && canal.current) {
       canal.current.send({ type: 'broadcast', event: 'quitte', payload: {} }).catch(() => {})
     }
@@ -145,6 +157,7 @@ export default function Discussion({ prefs, salon, onFin, onSuivant, onQuitter }
           vu = true
           clearTimeout(timers.current.absent)
           setStatut('ok')
+          if (!debutDiscussion.current) debutDiscussion.current = Date.now()
         } else if (vu && !termine.current) {
           setStatut('perdu')
           clearTimeout(timers.current.absent)
@@ -182,6 +195,7 @@ export default function Discussion({ prefs, salon, onFin, onSuivant, onQuitter }
       window.removeEventListener('pagehide', avantDepart)
       if (!termine.current) {
         termine.current = true
+        envoyerStats()
         ch.send({ type: 'broadcast', event: 'quitte', payload: {} }).catch(() => {})
         setTimeout(() => supabase.removeChannel(ch), 300)
       }
@@ -198,6 +212,7 @@ export default function Discussion({ prefs, salon, onFin, onSuivant, onQuitter }
   function demanderContact() {
     if (demandeEnvoyee || termine.current) return
     setDemandeEnvoyee(true)
+    api.compter('contact_demande')
     envoyerEvt('contact', { etape: 'demande' })
     ajouter({ de: 'sys', texte: 'Demande envoyée. Si l\'autre accepte, tu recevras son contact ici.' })
   }
@@ -210,6 +225,7 @@ export default function Discussion({ prefs, salon, onFin, onSuivant, onQuitter }
   function envoyerMonContact(id, c) {
     setPanneau(null)
     majDemande(id, 'acceptee')
+    api.compter('contact_envoye')
     envoyerEvt('contact', { etape: 'donnees', ...c })
     ajouter({ de: 'sys', texte: 'Ton contact a été envoyé ✓' })
   }
@@ -227,6 +243,7 @@ export default function Discussion({ prefs, salon, onFin, onSuivant, onQuitter }
     majInvitation(inv.id, oui ? 'acceptee' : 'refusee')
     envoyerEvt('jeu', { t: oui ? 'accepte' : 'refuse', id: inv.id })
     if (oui) {
+      api.compter('jeu')
       const j = { id: inv.id, type: inv.jeu, graine: inv.graine, inviteur: false }
       jeuRef.current = j
       setJeu(j)
@@ -258,6 +275,7 @@ export default function Discussion({ prefs, salon, onFin, onSuivant, onQuitter }
     }
     dernierEnvoi.current.push(maintenant)
     canal.current?.send({ type: 'broadcast', event: 'msg', payload: { texte: r.texte } })
+    nbEnvoyes.current += 1
     ajouter({ de: 'moi', texte: r.texte })
     if (r.masque) {
       ajouter({ de: 'sys', alerte: true, texte: 'Une partie de ton message a été masquée : les insultes ne sont pas autorisées.' })

@@ -4,6 +4,8 @@ import { ZONES, INTERETS } from '../lib/zones.js'
 import Panneau from '../Panneau.jsx'
 import Reglages from './Reglages.jsx'
 import { preparerSon } from '../lib/appareil.js'
+import { estVerifie } from '../lib/humain.js'
+import PanneauVerification from '../Verification.jsx'
 
 export function EnTete({ theme, setTheme, zone }) {
   const [nb, setNb] = useState(null)
@@ -36,10 +38,18 @@ export function EnTete({ theme, setTheme, zone }) {
   )
 }
 
-export default function Accueil({ prefs, setPrefs, theme, setTheme, onCommencer, exclu }) {
+export default function Accueil({ prefs, setPrefs, theme, setTheme, onCommencer, exclu, verifier }) {
   const [interets, setInterets] = useState(false)
+  const [verif, setVerif] = useState(Boolean(verifier))
   const maj = (champ, valeur) => setPrefs({ ...prefs, [champ]: valeur })
-  const pret = Boolean(prefs.genre)
+  const pret = Boolean(prefs.genre) && Boolean(prefs.majeur)
+  const commencer = () => {
+    if (!pret) return
+    preparerSon()
+    if (estVerifie()) onCommencer()
+    else setVerif(true)
+  }
+  const texteBouton = !prefs.genre ? 'Choisis « Je suis » pour commencer' : !prefs.majeur ? 'Coche « J’ai 18 ans ou plus »' : 'Commencer'
 
   return (
     <div className="ecran large">
@@ -91,29 +101,31 @@ export default function Accueil({ prefs, setPrefs, theme, setTheme, onCommencer,
           </span>{' '}
           ›
         </button>
+          <label className={`majeur ${prefs.majeur ? 'on' : ''}`}>
+            <input type="checkbox" checked={Boolean(prefs.majeur)} onChange={(e) => maj('majeur', e.target.checked)} />
+            <span className="coche" aria-hidden="true">{prefs.majeur ? '✓' : ''}</span>
+            <span><b>J’ai 18 ans ou plus</b> et j’accepte les règles de Ndakaru.</span>
+          </label>
           <div className="cta-large">
-            <button className="cta" disabled={!pret} onClick={() => { preparerSon(); onCommencer() }}>
-              {pret ? 'Commencer' : 'Choisis « Je suis » pour commencer'}
-            </button>
-            <div className="mt petit centre" style={{ marginTop: 10 }}>En continuant, je confirme avoir 18 ans ou plus et j'accepte les règles.</div>
+            <button className="cta" disabled={!pret} onClick={commencer}>{texteBouton}</button>
           </div>
         </div>
       </div>
 
       <div className="pied pied-mobile">
-        <button
-          className="cta"
-          disabled={!pret}
-          onClick={() => {
-            preparerSon()
-            onCommencer()
-          }}
-        >
-          {pret ? 'Commencer' : 'Choisis « Je suis » pour commencer'}
-        </button>
-        <div className="mt petit centre" style={{ marginTop: 10 }}>En continuant, je confirme avoir 18 ans ou plus et j'accepte les règles.</div>
+        <button className="cta" disabled={!pret} onClick={commencer}>{texteBouton}</button>
       </div>
 
+      {verif && (
+        <PanneauVerification
+          theme={theme}
+          onOk={() => {
+            setVerif(false)
+            onCommencer()
+          }}
+          onFermer={() => setVerif(false)}
+        />
+      )}
       {interets && (
         <PanneauInterets
           choix={prefs.interets}

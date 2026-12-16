@@ -328,3 +328,22 @@ kbd { display: none; font-family: inherit; font-size: 11px; font-weight: 600; co
   :root[data-theme='clair'] .accueil-carte .seg { background: var(--sf2); }
   :root[data-theme='clair'] .ecran.discussion { background: var(--sf); }
 }
+
+/* Case 18 ans et vérification */
+.majeur { display: flex; gap: 12px; align-items: flex-start; margin-top: 18px; padding: 14px; border-radius: 16px; background: var(--sf); cursor: pointer; font-size: 14.5px; position: relative; }
+.majeur input { position: absolute; opacity: 0; pointer-events: none; }
+.majeur .coche { width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--mt); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; }
+.majeur.on .coche { background: var(--ac); border-color: var(--ac); color: var(--ac-tx); }
+.majeur input:focus-visible + .coche { outline: 2px solid var(--ac); outline-offset: 2px; }
+:root[data-theme='clair'] .majeur { box-shadow: inset 0 0 0 1px var(--ln); }
+.turnstile { display: flex; justify-content: center; min-height: 70px; }
+@media (min-width: 900px) {
+  .accueil-carte .majeur { background: var(--bg); }
+}
+
+.stats-cartes { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.stats-cartes .carte { margin: 0; }
+.stat-chiffre { font-size: 26px; font-weight: 800; margin-top: 4px; }
+.stats-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.stats-table th, .stats-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--ln); white-space: nowrap; }
+.stats-table th { color: var(--mt); font-weight: 600; font-size: 12.5px; }
