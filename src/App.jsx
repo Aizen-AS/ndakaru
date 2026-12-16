@@ -6,6 +6,7 @@ import Discussion from './ecrans/Discussion.jsx'
 import Fin from './ecrans/Fin.jsx'
 import Landing from './ecrans/Landing.jsx'
 import { zoneValide } from './lib/zones.js'
+import Invitation from './ecrans/Invitation.jsx'
 
 const PREFS_DEFAUT = { genre: null, cherche: 'tous', zone: 'Dakar', interets: [] }
 
@@ -18,7 +19,15 @@ export default function App() {
   })
   const [theme, setTheme] = useState(() => lire('ndk-theme-v2', 'clair'))
   // Nouveaux visiteurs : landing d'abord. Habitués (choix déjà faits) : directement l'accueil.
-  const [vue, setVue] = useState(() => ({ nom: prefs.genre && !window.location.hash.startsWith('#/bienvenue') ? 'accueil' : 'landing' }))
+  const [vue, setVue] = useState(() => {
+    // Lien d'invitation : ?i=CODE
+    const code = new URLSearchParams(window.location.search).get('i')
+    if (code && /^[A-Z0-9]{4,12}$/i.test(code)) {
+      window.history.replaceState(null, '', window.location.pathname)
+      return { nom: 'invitation', code }
+    }
+    return { nom: prefs.genre && !window.location.hash.startsWith('#/bienvenue') ? 'accueil' : 'landing' }
+  })
 
   useEffect(() => {
     ecrire('ndk-prefs', prefs)
@@ -38,6 +47,15 @@ export default function App() {
   const commun = { prefs, setPrefs, theme, setTheme }
 
   switch (vue.nom) {
+    case 'invitation':
+      return (
+        <Invitation
+          {...commun}
+          code={vue.code}
+          onTrouve={(salon) => setVue({ nom: 'discussion', salon })}
+          onIgnorer={() => setVue({ nom: 'accueil' })}
+        />
+      )
     case 'recherche':
       return (
         <Recherche

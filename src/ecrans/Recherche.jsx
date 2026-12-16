@@ -3,6 +3,7 @@ import { api } from '../lib/api.js'
 import { EnTete } from './Accueil.jsx'
 import { alerteTrouve } from '../lib/appareil.js'
 import { oublierVerification } from '../lib/humain.js'
+import BoutonInviter from '../Inviter.jsx'
 
 const ATTENTE_AVANT_ELARGIR = 20 // secondes dans sa zone avant d'élargir à tout le monde (sans l'annoncer)
 const ATTENTE_AVANT_AUTRE_GENRE = 15 // secondes avant de proposer l'autre genre si personne du genre voulu n'est dispo
@@ -93,6 +94,12 @@ export default function Recherche({ prefs, theme, setTheme, onTrouve, onAnnuler,
             {prefs.cherche === 'femme'
               ? 'Pas de femme disponible pour l’instant. On te met avec un homme.'
               : 'Pas d’homme disponible pour l’instant. On te met avec une femme.'}
+          </div>
+        )}
+        {!erreur && (
+          <div style={{ marginTop: 28, width: '100%' }}>
+            <BoutonInviter style={{ width: '100%' }} />
+            <div className="mt petit centre" style={{ marginTop: 8 }}>Envoie un lien à un ami pour discuter et jouer avec lui.</div>
           </div>
         )}
       </div>

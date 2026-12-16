@@ -347,3 +347,5 @@ kbd { display: none; font-family: inherit; font-size: 11px; font-weight: 600; co
 .stats-table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .stats-table th, .stats-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--ln); white-space: nowrap; }
 .stats-table th { color: var(--mt); font-weight: 600; font-size: 12.5px; }
+
+.lien-invit { background: var(--sf2); border-radius: 14px; padding: 14px; font-weight: 700; word-break: break-all; font-size: 15px; }

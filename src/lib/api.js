@@ -52,6 +52,9 @@ export const api = {
   ping: (ville) => rpc('ping', { p_token: jeton(), p_ville: ville }).catch(() => {}),
   enLigne: (ville) => rpc('en_ligne', { p_ville: ville }),
   avis: (salon, valeur) => rpc('donner_avis', { p_token: jeton(), p_salon: salon, p_valeur: valeur }),
+  // Invitation d'un ami pendant l'attente
+  creerInvitation: () => rpc('creer_invitation', { p_token: jeton() }),
+  rejoindreInvitation: (code, genre) => rpc('rejoindre_invitation', { p_token: jeton(), p_code: code, p_genre: genre }),
   // Statistiques anonymes (jamais bloquant)
   compter: (type, valeur = 0) => rpc('compter', { p_token: jeton(), p_type: type, p_valeur: Math.round(valeur) }).catch(() => {}),
   // Anti-robot : envoie le jeton Cloudflare Turnstile à la fonction serveur

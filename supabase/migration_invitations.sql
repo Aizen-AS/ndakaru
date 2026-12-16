@@ -1,0 +1,2 @@
+-- Appliquée le 16/12/2026 : invitations d'un ami pendant l'attente (tables invitations,
+-- fonctions creer_invitation et rejoindre_invitation, ménage horaire). Voir l'historique Supabase.
