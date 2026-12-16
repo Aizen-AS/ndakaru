@@ -1,0 +1,73 @@
+import { createClient } from '@supabase/supabase-js'
+
+const URL = import.meta.env.VITE_SUPABASE_URL || '__SUPABASE_URL__'
+const CLE = import.meta.env.VITE_SUPABASE_ANON_KEY || '__SUPABASE_KEY__'
+
+export const supabase = createClient(URL, CLE, {
+  auth: { persistSession: true, storageKey: 'ndk-mod-session' },
+  realtime: { params: { eventsPerSecond: 10 } },
+})
+
+// Jeton anonyme de l'appareil : jamais envoyé en clair à un autre utilisateur,
+// la base n'en garde qu'une empreinte.
+export function jeton() {
+  let t = null
+  try {
+    t = localStorage.getItem('ndk-jeton')
+  } catch (e) {
+    /* stockage indisponible */
+  }
+  if (!t) {
+    const a = new Uint8Array(32)
+    crypto.getRandomValues(a)
+    t = Array.from(a, (b) => b.toString(16).padStart(2, '0')).join('')
+    try {
+      localStorage.setItem('ndk-jeton', t)
+    } catch (e) {
+      /* ignore */
+    }
+  }
+  return t
+}
+
+async function rpc(nom, args) {
+  const { data, error } = await supabase.rpc(nom, args)
+  if (error) throw error
+  return data
+}
+
+export const api = {
+  rejoindre: (p) =>
+    rpc('rejoindre', {
+      p_token: jeton(),
+      p_genre: p.genre,
+      p_cherche: p.cherche,
+      p_ville: p.ville,
+      p_portee: p.portee,
+      p_interets: p.interets || [],
+    }),
+  etat: () => rpc('etat', { p_token: jeton() }),
+  quitterFile: () => rpc('quitter_file', { p_token: jeton() }).catch(() => {}),
+  ping: (ville) => rpc('ping', { p_token: jeton(), p_ville: ville }).catch(() => {}),
+  enLigne: (ville) => rpc('en_ligne', { p_ville: ville }),
+  avis: (salon, valeur) => rpc('donner_avis', { p_token: jeton(), p_salon: salon, p_valeur: valeur }),
+  signaler: (salon, motif, transcription) =>
+    rpc('signaler', { p_token: jeton(), p_salon: salon, p_motif: motif, p_transcription: transcription }),
+}
+
+export function lire(cle, defaut) {
+  try {
+    const v = localStorage.getItem(cle)
+    return v ? JSON.parse(v) : defaut
+  } catch (e) {
+    return defaut
+  }
+}
+
+export function ecrire(cle, valeur) {
+  try {
+    localStorage.setItem(cle, JSON.stringify(valeur))
+  } catch (e) {
+    /* ignore */
+  }
+}
