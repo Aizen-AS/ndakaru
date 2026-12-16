@@ -111,7 +111,7 @@ begin
 end $$;
 
 create or replace function public._verifier_jeton(p_token text) returns text
-language plpgsql immutable as $$
+language plpgsql immutable set search_path = public as $$
 begin
   if p_token is null or length(p_token) < 32 or length(p_token) > 128 then
     raise exception 'jeton invalide';

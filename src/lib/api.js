@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 
-const URL = import.meta.env.VITE_SUPABASE_URL || '__SUPABASE_URL__'
-const CLE = import.meta.env.VITE_SUPABASE_ANON_KEY || '__SUPABASE_KEY__'
+const URL = import.meta.env.VITE_SUPABASE_URL || 'https://poilvyhsilgbnhusjgtm.supabase.co'
+const CLE = import.meta.env.VITE_SUPABASE_ANON_KEY || 'sb_publishable_id_a_G6llSh_2PLofpLn_w_S1ynO1gE'
 
 export const supabase = createClient(URL, CLE, {
   auth: { persistSession: true, storageKey: 'ndk-mod-session' },
