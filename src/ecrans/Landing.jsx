@@ -7,7 +7,7 @@ import BoutonInstaller from '../Installer.jsx'
 
 const ETAPES = [
   ['Dis qui tu es', 'Homme ou femme, et à qui tu veux parler : Dakar, Afrique ou Monde. Rien d’autre.'],
-  ['On te trouve quelqu’un', 'D’abord dans la zone choisie. Si personne n’est libre, dans le monde entier.'],
+  ['On te trouve quelqu’un', 'En quelques secondes, tu es connecté à quelqu’un.'],
   ['Discute ou passe', 'Si le courant passe, continuez. Sinon, «\u00a0Suivant\u00a0».'],
 ]
 
