@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { api } from '../lib/api.js'
 import { EnTete } from './Accueil.jsx'
 import PanneauSignaler from './Signaler.jsx'
+import { FicheContact } from './Contact.jsx'
 
 const TITRES = {
   parti: ['Discussion terminée', 'L\'autre personne est partie.'],
@@ -27,10 +28,17 @@ export default function Fin({ prefs, theme, setTheme, fin, onRelancer, onAccueil
 
   return (
     <div className="ecran">
-      <EnTete theme={theme} setTheme={setTheme} ville={prefs.ville} />
+      <EnTete theme={theme} setTheme={setTheme} zone={prefs.zone} />
       <div className="corps centre" style={{ paddingTop: 40 }}>
         <h2 style={{ fontSize: 22, margin: '0 0 6px' }}>{titre}</h2>
         {sous && <div className="mt">{sous}</div>}
+
+        {fin.contact && (
+          <div style={{ marginTop: 24, textAlign: 'left' }}>
+            <FicheContact contact={fin.contact} />
+            <div className="mt petit centre">Note-le maintenant : il ne sera plus affiché après.</div>
+          </div>
+        )}
 
         {fin.raison !== 'mineur_moi' && !signale && (
           <div className="bloc" style={{ marginTop: 30 }}>
@@ -55,7 +63,7 @@ export default function Fin({ prefs, theme, setTheme, fin, onRelancer, onAccueil
           <>
             <button className="cta" onClick={onRelancer}>Discuter avec quelqu'un d'autre</button>
             <button className="lien" style={{ display: 'block', margin: '8px auto 0', textDecoration: 'none' }} onClick={onAccueil}>
-              {cible} · {prefs.portee === 'ville' ? prefs.ville : 'Sénégal'} · <u>Modifier</u>
+              {cible} · {prefs.zone} · <u>Modifier</u>
             </button>
           </>
         )}

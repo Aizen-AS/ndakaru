@@ -5,11 +5,17 @@ import Recherche from './ecrans/Recherche.jsx'
 import Discussion from './ecrans/Discussion.jsx'
 import Fin from './ecrans/Fin.jsx'
 import Landing from './ecrans/Landing.jsx'
+import { zoneValide } from './lib/zones.js'
 
-const PREFS_DEFAUT = { genre: null, cherche: 'tous', ville: 'Dakar', portee: 'ville', interets: [] }
+const PREFS_DEFAUT = { genre: null, cherche: 'tous', zone: 'Dakar', interets: [] }
 
 export default function App() {
-  const [prefs, setPrefs] = useState(() => ({ ...PREFS_DEFAUT, ...lire('ndk-prefs', {}) }))
+  const [prefs, setPrefs] = useState(() => {
+    const p = { ...PREFS_DEFAUT, ...lire('ndk-prefs', {}) }
+    delete p.ville
+    delete p.portee
+    return { ...p, zone: zoneValide(p.zone) }
+  })
   const [theme, setTheme] = useState(() => lire('ndk-theme', 'sombre'))
   // Nouveaux visiteurs : landing d'abord. Habitués (choix déjà faits) : directement l'accueil.
   const [vue, setVue] = useState(() => ({ nom: prefs.genre && !window.location.hash.startsWith('#/bienvenue') ? 'accueil' : 'landing' }))

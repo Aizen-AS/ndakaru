@@ -1,11 +1,17 @@
 {
   "name": "Ndakaru",
   "short_name": "Ndakaru",
-  "description": "Discute anonymement avec quelqu'un de ta ville, partout au Sénégal.",
+  "description": "Discute anonymement avec un inconnu, à Dakar, en Afrique ou dans le monde.",
+  "id": "/",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#121212",
   "theme_color": "#121212",
   "lang": "fr",
-  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
 }

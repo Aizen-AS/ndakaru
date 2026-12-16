@@ -1,15 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
 import { supabase, api } from '../lib/api.js'
 import { analyser } from '../lib/filtre.js'
-import { libelleDistance } from '../lib/villes.js'
 import PanneauSignaler from './Signaler.jsx'
+import { alerteMessage } from '../lib/appareil.js'
+import Panneau from '../Panneau.jsx'
+import { JEUX, CarteInvitation, PartieEnCours } from './Jeux.jsx'
+import { PanneauContact, FicheContact } from './Contact.jsx'
 
 const ABSENCE_MAX = 10000 // ms avant de considérer que l'autre est parti
 
 function qui(salon) {
   const g = salon.partenaire?.genre
   const debut = g === 'homme' ? 'Un homme' : g === 'femme' ? 'Une femme' : 'Quelqu\'un'
-  return `${debut} · ${salon.partenaire?.ville || 'Sénégal'}`
+  const z = salon.partenaire?.ville
+  return z && z !== 'Monde' ? `${debut} · ${z}` : debut
 }
 
 export default function Discussion({ prefs, salon, onFin, onSuivant, onQuitter }) {
@@ -27,6 +31,28 @@ export default function Discussion({ prefs, salon, onFin, onSuivant, onQuitter }
   const timers = useRef({})
   const autre = salon.role === 'a' ? 'b' : 'a'
 
+  // Garder contact (échange mutuel)
+  const [panneau, setPanneau] = useState(null) // 'actions' | 'contact' | 'accepter'
+  const [moiPret, setMoiPret] = useState(false)
+  const [luiPret, setLuiPret] = useState(false)
+  const moiPretRef = useRef(false)
+  const luiPretRef = useRef(false)
+  const mesInvitations = useRef({})
+  const monContact = useRef(null)
+  const sonContact = useRef(null)
+  const contactEnvoye = useRef(false)
+
+  // Jeux
+  const [jeu, setJeu] = useState(null)
+  const jeuRef = useRef(null)
+  const abonnesJeu = useRef(new Set())
+  const abonnerJeu = useRef((f) => {
+    abonnesJeu.current.add(f)
+    return () => abonnesJeu.current.delete(f)
+  }).current
+  const majInvitation = (id, etat) => setMessages((l) => l.map((m) => (m.invitation?.id === id ? { ...m, invitation: { ...m.invitation, etat } } : m)))
+  const envoyerEvt = (event, payload) => canal.current?.send({ type: 'broadcast', event, payload }).catch(() => {})
+
   const ajouter = (m) => {
     setMessages((l) => [...l, { id: Math.random().toString(36).slice(2), ...m }])
     if (m.de !== 'sys') {
@@ -43,7 +69,7 @@ export default function Discussion({ prefs, salon, onFin, onSuivant, onQuitter }
     setTimeout(() => {
       if (canal.current) supabase.removeChannel(canal.current)
     }, 300)
-    return { raison, transcription: transcription.current }
+    return { raison, transcription: transcription.current, contact: sonContact.current }
   }
 
   useEffect(() => {
@@ -59,12 +85,57 @@ export default function Discussion({ prefs, salon, onFin, onSuivant, onQuitter }
       if (!r.texte.trim()) return
       setEcrit(false)
       ajouter({ de: 'autre', texte: r.texte })
+      alerteMessage()
       if (r.mineur) {
         ajouter({ de: 'sys', alerte: true, texte: 'L\'autre personne semble avoir moins de 18 ans. La discussion est arrêtée.' })
         const f = terminer('mineur_autre')
         setTimeout(() => onFin(f), 1800)
       }
     })
+      .on('broadcast', { event: 'contact' }, ({ payload }) => {
+        if (termine.current || !payload) return
+        if (payload.etape === 'propose') {
+          if (!luiPretRef.current) {
+            luiPretRef.current = true
+            setLuiPret(true)
+            if (!moiPretRef.current) {
+              ajouter({ de: 'sys', demandeContact: true })
+              alerteMessage()
+            }
+          }
+        } else if (payload.etape === 'donnees' && !sonContact.current) {
+          const c = { type: String(payload.type || ''), valeur: analyser(String(payload.valeur || '').slice(0, 60)).texte }
+          sonContact.current = c
+          ajouter({ de: 'sys', fiche: c })
+          alerteMessage()
+        }
+      })
+      .on('broadcast', { event: 'jeu' }, ({ payload: p }) => {
+        if (termine.current || !p) return
+        if (p.t === 'invite' && JEUX[p.jeu]) {
+          ajouter({ de: 'sys', invitation: { id: p.id, jeu: p.jeu, graine: p.graine, de: 'autre', etat: 'attente' } })
+          alerteMessage()
+        } else if (p.t === 'accepte') {
+          const inv = mesInvitations.current[p.id]
+          if (inv && !jeuRef.current) {
+            majInvitation(p.id, 'acceptee')
+            const j = { id: p.id, type: inv.jeu, graine: inv.graine, inviteur: true }
+            jeuRef.current = j
+            setJeu(j)
+          }
+        } else if (p.t === 'refuse') {
+          majInvitation(p.id, 'refusee')
+          ajouter({ de: 'sys', texte: 'L\'autre n\'a pas envie de jouer pour l\'instant.' })
+        } else if (p.t === 'quitte') {
+          if (jeuRef.current?.id === p.id) {
+            jeuRef.current = null
+            setJeu(null)
+            ajouter({ de: 'sys', texte: 'L\'autre a arrêté le jeu.' })
+          }
+        } else if (jeuRef.current?.id === p.id) {
+          abonnesJeu.current.forEach((f) => f(p))
+        }
+      })
       .on('broadcast', { event: 'ecrit' }, () => {
         setEcrit(true)
         clearTimeout(timers.current.ecrit)
@@ -103,8 +174,8 @@ export default function Discussion({ prefs, salon, onFin, onSuivant, onQuitter }
       }
     }, 20000)
 
-    const ping = setInterval(() => api.ping(prefs.ville), 30000)
-    api.ping(prefs.ville)
+    const ping = setInterval(() => api.ping(prefs.zone), 30000)
+    api.ping(prefs.zone)
 
     const avantDepart = () => {
       ch.send({ type: 'broadcast', event: 'quitte', payload: {} })
@@ -127,6 +198,51 @@ export default function Discussion({ prefs, salon, onFin, onSuivant, onQuitter }
   useEffect(() => {
     if (fil.current) fil.current.scrollTop = fil.current.scrollHeight
   }, [messages, ecrit])
+
+  // Les deux ont accepté : chacun envoie son contact
+  useEffect(() => {
+    if (moiPret && luiPret && !contactEnvoye.current && monContact.current) {
+      contactEnvoye.current = true
+      envoyerEvt('contact', { etape: 'donnees', ...monContact.current })
+      ajouter({ de: 'sys', texte: 'Vous avez accepté tous les deux : contacts échangés ✓' })
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [moiPret, luiPret])
+
+  function proposerContact(c) {
+    monContact.current = c
+    setPanneau(null)
+    if (moiPretRef.current) return
+    moiPretRef.current = true
+    setMoiPret(true)
+    envoyerEvt('contact', { etape: 'propose' })
+    if (!luiPretRef.current) ajouter({ de: 'sys', texte: 'Tu as proposé de garder contact. Ton contact ne sera envoyé que si l\'autre accepte.' })
+  }
+
+  function inviterJeu(type) {
+    setPanneau(null)
+    if (jeuRef.current) return
+    const inv = { id: Math.random().toString(36).slice(2, 10), jeu: type, graine: Math.floor(Math.random() * 1000), de: 'moi', etat: 'attente' }
+    mesInvitations.current[inv.id] = inv
+    ajouter({ de: 'sys', invitation: inv })
+    envoyerEvt('jeu', { t: 'invite', id: inv.id, jeu: inv.jeu, graine: inv.graine })
+  }
+
+  function repondreJeu(inv, oui) {
+    majInvitation(inv.id, oui ? 'acceptee' : 'refusee')
+    envoyerEvt('jeu', { t: oui ? 'accepte' : 'refuse', id: inv.id })
+    if (oui) {
+      const j = { id: inv.id, type: inv.jeu, graine: inv.graine, inviteur: false }
+      jeuRef.current = j
+      setJeu(j)
+    }
+  }
+
+  function quitterJeu() {
+    if (jeuRef.current) envoyerEvt('jeu', { t: 'quitte', id: jeuRef.current.id })
+    jeuRef.current = null
+    setJeu(null)
+  }
 
   function envoyer() {
     const brut = texte.trim()
@@ -190,7 +306,7 @@ export default function Discussion({ prefs, salon, onFin, onSuivant, onQuitter }
         <div className="qui">
           <b>{qui(salon)}</b>
           <div className="mt petit">
-            {statut === 'connexion' ? 'Connexion…' : statut === 'perdu' ? 'Connexion perdue, on attend son retour…' : libelleDistance(prefs.ville, salon.partenaire?.ville)}
+            {statut === 'connexion' ? 'Connexion…' : statut === 'perdu' ? 'Connexion perdue, on attend son retour…' : 'En ligne'}
           </div>
         </div>
         <button className="rond" aria-label="Signaler" onClick={() => setSignaler(true)}>⚑</button>
@@ -202,7 +318,23 @@ export default function Discussion({ prefs, salon, onFin, onSuivant, onQuitter }
           <div className="sys">Vous avez tous les deux choisi <b style={{ color: 'var(--tx)' }}>{salon.communs.join(', ')}</b></div>
         )}
         {messages.map((m) =>
-          m.de === 'sys' ? (
+          m.fiche ? (
+            <FicheContact key={m.id} contact={m.fiche} />
+          ) : m.demandeContact ? (
+            moiPret ? null : (
+              <div key={m.id} className="carte-action">
+                <div><b>L’autre propose de garder contact</b></div>
+                <div className="mt petit">Ses coordonnées s’afficheront si tu acceptes aussi.</div>
+                <button className="cta petit-bt" style={{ marginTop: 10, width: '100%' }} onClick={() => setPanneau('accepter')}>Accepter</button>
+              </div>
+            )
+          ) : m.invitation ? (
+            m.invitation.etat === 'attente' ? (
+              <CarteInvitation key={m.id} invitation={m.invitation} onAccepter={() => repondreJeu(m.invitation, true)} onRefuser={() => repondreJeu(m.invitation, false)} />
+            ) : m.invitation.etat === 'acceptee' ? (
+              <div key={m.id} className="sys">Partie lancée : {JEUX[m.invitation.jeu]?.nom}</div>
+            ) : null
+          ) : m.de === 'sys' ? (
             <div key={m.id} className={`sys ${m.alerte ? 'alerte' : ''}`}>{m.texte}</div>
           ) : (
             <div key={m.id} className={`bulle ${m.de === 'moi' ? 'moi' : 'lui'}`}>{m.texte}</div>
@@ -211,10 +343,13 @@ export default function Discussion({ prefs, salon, onFin, onSuivant, onQuitter }
       </div>
       <div className="ecrit">{ecrit ? 'En train d\'écrire…' : ''}</div>
 
+      {jeu && <PartieEnCours key={jeu.id} jeu={jeu} envoyer={(p) => envoyerEvt('jeu', { ...p, id: jeu.id })} abonner={abonnerJeu} onQuitter={quitterJeu} />}
+
       <div className="saisie">
         <button className={`suivant ${confirmer ? 'confirme' : ''}`} onClick={suivant}>
           {confirmer ? 'Sûr ?' : 'Suivant'}
         </button>
+        <button className="plus" aria-label="Garder contact ou jouer" onClick={() => setPanneau('actions')}>+</button>
         <textarea
           rows={1}
           value={texte}
@@ -230,6 +365,27 @@ export default function Discussion({ prefs, salon, onFin, onSuivant, onQuitter }
         />
         <button className="envoyer" aria-label="Envoyer" disabled={!texte.trim()} onClick={envoyer}>➤</button>
       </div>
+
+      {panneau === 'actions' && (
+        <Panneau onFermer={() => setPanneau(null)}>
+          <h3>Plus</h3>
+          <button className="option" disabled={moiPret} onClick={() => setPanneau('contact')}>
+            <b>🤝 Garder contact</b>
+            <div className="mt petit">{moiPret ? 'Déjà proposé, en attente de sa réponse.' : 'Échanger vos numéros ou pseudos, seulement si vous acceptez tous les deux.'}</div>
+          </button>
+          <div className="lab">JOUER À DEUX</div>
+          {Object.entries(JEUX).map(([id, j]) => (
+            <button key={id} className="option" disabled={Boolean(jeu)} onClick={() => inviterJeu(id)}>
+              <b>{j.nom}</b>
+              <div className="mt petit">{j.detail}</div>
+            </button>
+          ))}
+          {jeu && <div className="mt petit">Une partie est déjà en cours.</div>}
+        </Panneau>
+      )}
+      {(panneau === 'contact' || panneau === 'accepter') && (
+        <PanneauContact accepter={panneau === 'accepter'} onValider={proposerContact} onFermer={() => setPanneau(null)} />
+      )}
 
       {signaler && (
         <PanneauSignaler

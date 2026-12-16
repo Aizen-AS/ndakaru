@@ -1,31 +1,32 @@
 import { useEffect, useState } from 'react'
 import { api } from '../lib/api.js'
-import { VILLES, INTERETS } from '../lib/villes.js'
+import { ZONES, INTERETS } from '../lib/zones.js'
 import Panneau from '../Panneau.jsx'
 import Reglages from './Reglages.jsx'
+import { preparerSon } from '../lib/appareil.js'
 
-export function EnTete({ theme, setTheme, ville }) {
+export function EnTete({ theme, setTheme, zone }) {
   const [nb, setNb] = useState(null)
   const [reglages, setReglages] = useState(false)
   useEffect(() => {
     let actif = true
     const lireNb = () =>
-      api.enLigne(ville).then((r) => actif && setNb(r)).catch(() => {})
+      api.enLigne(zone).then((r) => actif && setNb(r)).catch(() => {})
     lireNb()
     const t = setInterval(lireNb, 30000)
     return () => {
       actif = false
       clearInterval(t)
     }
-  }, [ville])
+  }, [zone])
   return (
     <div className="haut">
       <div>
         <div className="logo">Ndakaru<b>.</b></div>
-        {nb && (
+        {nb && nb.total >= 10 && (
           <div className="enligne">
             <i />
-            {Number(nb.total).toLocaleString('fr-FR')} en ligne{ville && nb.ville ? ` · ${nb.ville} à ${ville}` : ''}
+            {Number(nb.total).toLocaleString('fr-FR')} en ligne{zone && zone !== 'Monde' && nb.ville ? ` · ${nb.ville} ${zone === 'Dakar' ? 'à Dakar' : 'en Afrique'}` : ''}
           </div>
         )}
       </div>
@@ -42,9 +43,9 @@ export default function Accueil({ prefs, setPrefs, theme, setTheme, onCommencer,
 
   return (
     <div className="ecran">
-      <EnTete theme={theme} setTheme={setTheme} ville={prefs.ville} />
+      <EnTete theme={theme} setTheme={setTheme} zone={prefs.zone} />
       <div className="corps">
-        <h1 className="titre">Parle à quelqu'un<br />de ta ville.</h1>
+        <h1 className="titre">Parle à quelqu'un<br />au hasard.</h1>
         <div className="mt">Sans compte. Les messages disparaissent à la fin.</div>
 
         {exclu && (
@@ -67,22 +68,13 @@ export default function Accueil({ prefs, setPrefs, theme, setTheme, onCommencer,
           <button className={prefs.cherche === 'tous' ? 'on' : ''} onClick={() => maj('cherche', 'tous')}>Peu importe</button>
         </div>
 
-        <div className="lab">OÙ</div>
+        <div className="lab">AVEC QUELQU'UN DE</div>
         <div className="seg">
-          <label className={prefs.portee === 'ville' ? 'on' : ''} onClick={() => maj('portee', 'ville')}>
-            {prefs.ville} ▾
-            <select
-              value={prefs.ville}
-              aria-label="Ma ville"
-              onChange={(e) => setPrefs({ ...prefs, ville: e.target.value, portee: 'ville' })}
-            >
-              {VILLES.map((v) => (
-                <option key={v.nom} value={v.nom}>{v.nom}</option>
-              ))}
-            </select>
-          </label>
-          <button className={prefs.portee === 'senegal' ? 'on' : ''} onClick={() => maj('portee', 'senegal')}>Tout le Sénégal</button>
+          {ZONES.map((z) => (
+            <button key={z.nom} className={prefs.zone === z.nom ? 'on' : ''} onClick={() => maj('zone', z.nom)}>{z.nom}</button>
+          ))}
         </div>
+        <div className="mt petit" style={{ marginTop: 6 }}>{ZONES.find((z) => z.nom === prefs.zone)?.detail}</div>
 
         <button className="lien" style={{ marginTop: 10, paddingLeft: 0, textDecoration: 'none' }} onClick={() => setInterets(true)}>
           ✦ Centres d'intérêt{' '}
@@ -94,7 +86,14 @@ export default function Accueil({ prefs, setPrefs, theme, setTheme, onCommencer,
       </div>
 
       <div className="pied">
-        <button className="cta" disabled={!pret} onClick={onCommencer}>
+        <button
+          className="cta"
+          disabled={!pret}
+          onClick={() => {
+            preparerSon()
+            onCommencer()
+          }}
+        >
           {pret ? 'Commencer' : 'Choisis « Je suis » pour commencer'}
         </button>
         <div className="mt petit centre" style={{ marginTop: 10 }}>En continuant, je confirme avoir 18 ans ou plus et j'accepte les règles.</div>

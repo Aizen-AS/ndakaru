@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { api } from '../lib/api.js'
-import { VILLES } from '../lib/villes.js'
+import { ZONES } from '../lib/zones.js'
 import Panneau from '../Panneau.jsx'
 import { Regles, Confidentialite } from './Reglages.jsx'
+import BoutonInstaller from '../Installer.jsx'
 
 const ETAPES = [
-  ['Dis qui tu es', 'Homme ou femme, ta ville, et à qui tu veux parler. Rien d’autre.'],
-  ['On te trouve quelqu’un', 'D’abord dans ta ville. Si personne n’est libre, dans tout le Sénégal.'],
+  ['Dis qui tu es', 'Homme ou femme, et à qui tu veux parler : Dakar, Afrique ou Monde. Rien d’autre.'],
+  ['On te trouve quelqu’un', 'D’abord dans la zone choisie. Si personne n’est libre, dans le monde entier.'],
   ['Discute ou passe', 'Si le courant passe, continuez. Sinon, «\u00a0Suivant\u00a0».'],
 ]
 
@@ -35,10 +36,11 @@ export default function Landing({ onCommencer }) {
         {nb >= 10 && (
           <div className="enligne"><i />{nb.toLocaleString('fr-FR')} personnes en ligne</div>
         )}
-        <h1>Parle à quelqu’un<br />de ta ville.</h1>
-        <p>Ndakaru te met en relation avec une personne au hasard, à Dakar, Thiès, Ziguinchor ou ailleurs au Sénégal. Sans compte, sans nom.</p>
+        <h1>Parle à quelqu’un<br />au hasard.</h1>
+        <p>Ndakaru te met en relation avec un inconnu, à Dakar, en Afrique ou n’importe où dans le monde. Sans compte, sans nom.</p>
         <button className="cta" onClick={onCommencer}>Commencer à discuter</button>
         <div className="mt petit centre" style={{ marginTop: 10 }}>Gratuit · Réservé aux 18 ans et plus</div>
+        <BoutonInstaller style={{ width: '100%', marginTop: 14 }} />
 
         <div className="l-apercu" aria-hidden="true">
           <div className="sys">Tu discutes avec une femme · Dakar</div>
@@ -68,10 +70,11 @@ export default function Landing({ onCommencer }) {
       </section>
 
       <section className="l-bloc">
-        <h2>Partout au Sénégal</h2>
-        <div>
-          {VILLES.slice(0, 14).map((v) => <span className="chip" key={v.nom}>{v.nom}</span>)}
-          <span className="chip mt">et {VILLES.length - 14} autres</span>
+        <h2>Trois espaces</h2>
+        <div className="l-grille">
+          {ZONES.map((z) => (
+            <div className="bloc" key={z.nom}><b>{z.nom}</b><p>{z.detail}</p></div>
+          ))}
         </div>
       </section>
 

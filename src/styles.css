@@ -145,3 +145,30 @@ button { cursor: pointer; border: 0; background: none; }
   .l-hero h1 { font-size: 52px; }
   .l-grille { grid-template-columns: repeat(3, 1fr); }
 }
+
+/* Actions dans la discussion */
+.plus { width: 48px; height: 48px; border-radius: 50%; background: var(--sf); font-size: 24px; font-weight: 400; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+.carte-action { align-self: stretch; background: var(--sf); border-radius: 18px; padding: 14px; margin: 8px 0; text-align: left; }
+.carte-action .ligne > * { flex: 1; }
+.petit-bt { min-height: 44px; padding: 10px 14px; font-size: 14.5px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.contact-valeur { font-size: 20px; font-weight: 800; margin-top: 2px; word-break: break-all; }
+.option:disabled { opacity: 0.55; }
+.option b { display: block; }
+.champ { width: 100%; background: var(--sf2); border: 0; border-radius: 14px; padding: 14px; margin-top: 12px; font-size: 16px; outline: none; }
+
+/* Jeux */
+.jeu { margin: 0 12px 8px; background: var(--sf); border-radius: 18px; padding: 10px 12px 12px; max-height: 46dvh; overflow-y: auto; }
+.jeu-titre { font-weight: 800; font-size: 14.5px; padding: 6px 0; }
+.jeu-choix { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.jeu-choix.trois { grid-template-columns: repeat(3, 1fr); }
+.jeu-bt { background: var(--sf2); border-radius: 14px; padding: 14px 8px; min-height: 56px; font-weight: 700; font-size: 14.5px; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.jeu-bt.on { background: var(--ac); color: var(--ac-tx); }
+.jeu-bt:disabled { cursor: default; }
+.jeu-lui { font-size: 11px; font-weight: 700; color: var(--ok); text-transform: uppercase; letter-spacing: 0.4px; margin-left: 6px; }
+.jeu-bt.on .jeu-lui { color: var(--ac-tx); }
+.jeu-ligne { display: block; width: 100%; text-align: left; background: var(--sf2); border-radius: 12px; padding: 11px 12px; margin: 6px 0; font-size: 14.5px; }
+.jeu-ligne.on { outline: 2px solid var(--ac); }
+.jeu-ligne.faux { background: rgba(255, 122, 69, 0.18); }
+.jeu-input { flex: 1; min-width: 0; background: var(--sf2); border: 0; border-radius: 12px; padding: 11px 12px; font-size: 16px; outline: none; }
+.jeu-coche { width: 44px; height: 44px; border-radius: 12px; background: var(--sf2); font-weight: 800; flex-shrink: 0; color: var(--mt); }
+.jeu-coche.on { background: var(--ac); color: var(--ac-tx); }

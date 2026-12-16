@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Panneau from '../Panneau.jsx'
+import BoutonInstaller from '../Installer.jsx'
 
 export function Regles() {
   return (
@@ -17,7 +18,7 @@ export function Confidentialite() {
   return (
     <div className="texte-regles">
       <p>Pas de compte, pas de nom. Tes messages passent directement d'un téléphone à l'autre et ne sont pas enregistrés.</p>
-      <p>Ce que Ndakaru conserve : un identifiant anonyme de ton appareil et une empreinte de ton adresse de connexion (pour faire respecter les exclusions), ta ville déclarée pendant ta présence en ligne, et, uniquement en cas de signalement, la discussion signalée pendant 30 jours.</p>
+      <p>Ce que Ndakaru conserve : un identifiant anonyme de ton appareil et une empreinte de ton adresse de connexion (pour faire respecter les exclusions), la zone choisie (Dakar, Afrique ou Monde) pendant ta présence en ligne, et, uniquement en cas de signalement, la discussion signalée pendant 30 jours.</p>
       <p>Ces données ne sont ni vendues ni partagées, sauf sur réquisition de la justice sénégalaise.</p>
     </div>
   )
@@ -38,6 +39,7 @@ export default function Reglages({ theme, setTheme, onFermer }) {
           <div style={{ marginTop: 14 }}>
             <button className="option" onClick={() => setVue('regles')}>Règles</button>
             <button className="option" onClick={() => setVue('confid')}>Confidentialité</button>
+            <BoutonInstaller className="option" />
           </div>
           <button className="sec" style={{ width: '100%', marginTop: 8 }} onClick={onFermer}>Fermer</button>
         </>

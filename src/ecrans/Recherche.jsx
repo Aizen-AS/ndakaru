@@ -1,19 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
 import { api } from '../lib/api.js'
 import { EnTete } from './Accueil.jsx'
+import { alerteTrouve } from '../lib/appareil.js'
 
-const ATTENTE_AVANT_ANNONCE = 15 // secondes en ville avant d'annoncer l'élargissement
+const ATTENTE_AVANT_ANNONCE = 15 // secondes dans sa zone avant d'annoncer l'élargissement
 const DELAI_ELARGISSEMENT = 10 // secondes d'annonce avant d'élargir
 
 export default function Recherche({ prefs, theme, setTheme, onTrouve, onAnnuler, onExclu }) {
-  const [portee, setPortee] = useState(prefs.portee)
+  const [elargi, setElargi] = useState(prefs.zone === 'Monde')
   const [secondes, setSecondes] = useState(0)
   const [rester, setRester] = useState(false)
   const [erreur, setErreur] = useState('')
   const fini = useRef(false)
   const debutPortee = useRef(0)
 
-  // Entrée dans la file à chaque changement de portée
+  // Entrée dans la file (et de nouveau si on élargit)
   useEffect(() => {
     fini.current = false
     debutPortee.current = Date.now()
@@ -23,6 +24,7 @@ export default function Recherche({ prefs, theme, setTheme, onTrouve, onAnnuler,
       if (r.statut === 'trouve') {
         fini.current = true
         clearInterval(poll)
+        alerteTrouve()
         onTrouve(r)
       } else if (r.statut === 'exclu') {
         fini.current = true
@@ -33,11 +35,11 @@ export default function Recherche({ prefs, theme, setTheme, onTrouve, onAnnuler,
         clearInterval(poll)
         setErreur('Tu as lancé beaucoup de discussions en peu de temps. Réessaie dans un moment.')
       } else if (r.statut === 'aucun') {
-        api.rejoindre({ ...prefs, portee }).then(traiter).catch(() => {})
+        api.rejoindre(prefs, elargi).then(traiter).catch(() => {})
       }
     }
     api
-      .rejoindre({ ...prefs, portee })
+      .rejoindre(prefs, elargi)
       .then((r) => {
         traiter(r)
         if (!fini.current) {
@@ -49,7 +51,7 @@ export default function Recherche({ prefs, theme, setTheme, onTrouve, onAnnuler,
       .catch(() => setErreur('Connexion impossible. Vérifie ton réseau puis réessaie.'))
     return () => clearInterval(poll)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [portee])
+  }, [elargi])
 
   // Quitter la file si on quitte l'écran sans avoir trouvé
   useEffect(
@@ -65,21 +67,21 @@ export default function Recherche({ prefs, theme, setTheme, onTrouve, onAnnuler,
     return () => clearInterval(t)
   }, [])
 
-  const annonce = portee === 'ville' && !rester && secondes >= ATTENTE_AVANT_ANNONCE
+  const annonce = !elargi && !rester && secondes >= ATTENTE_AVANT_ANNONCE
   const restant = Math.max(0, ATTENTE_AVANT_ANNONCE + DELAI_ELARGISSEMENT - secondes)
   useEffect(() => {
     if (annonce && restant === 0) {
       setSecondes(0)
-      setPortee('senegal')
+      setElargi(true)
     }
   }, [annonce, restant])
 
   const cible = prefs.cherche === 'homme' ? 'Un homme' : prefs.cherche === 'femme' ? 'Une femme' : 'Quelqu\'un'
-  const lieu = portee === 'ville' ? prefs.ville : 'tout le Sénégal'
+  const lieu = elargi ? 'Monde' : prefs.zone
 
   return (
     <div className="ecran">
-      <EnTete theme={theme} setTheme={setTheme} ville={prefs.ville} />
+      <EnTete theme={theme} setTheme={setTheme} zone={prefs.zone} />
       <div className="corps centre">
         <div className="attente" aria-hidden="true"><i /><i /><i /></div>
         <h2 style={{ fontSize: 22, margin: '24px 0 6px' }}>{erreur ? 'Oups' : 'On te trouve quelqu\'un'}</h2>
@@ -87,17 +89,17 @@ export default function Recherche({ prefs, theme, setTheme, onTrouve, onAnnuler,
         {erreur && <div className="message-info" style={{ marginTop: 24 }}>{erreur}</div>}
         {!erreur && annonce && (
           <div className="message-info" style={{ marginTop: 28 }}>
-            Personne de dispo à {prefs.ville} pour l'instant. On élargit à <b>tout le Sénégal</b> dans {restant} s.
+            Personne de dispo {prefs.zone === 'Dakar' ? 'à Dakar' : 'en Afrique'} pour l'instant. On élargit au <b>monde entier</b> dans {restant} s.
           </div>
         )}
-        {!erreur && portee === 'senegal' && prefs.portee === 'ville' && (
-          <div className="message-info" style={{ marginTop: 28 }}>On cherche maintenant dans tout le Sénégal.</div>
+        {!erreur && elargi && prefs.zone !== 'Monde' && (
+          <div className="message-info" style={{ marginTop: 28 }}>On cherche maintenant dans le monde entier.</div>
         )}
       </div>
       <div className="pied">
         <div className="ligne">
           {annonce && (
-            <button className="sec" style={{ flex: 1 }} onClick={() => setRester(true)}>Rester sur {prefs.ville}</button>
+            <button className="sec" style={{ flex: 1 }} onClick={() => setRester(true)}>Rester {prefs.zone === 'Dakar' ? 'sur Dakar' : 'en Afrique'}</button>
           )}
           <button className="sec" style={{ flex: 1 }} onClick={onAnnuler}>Annuler</button>
         </div>
