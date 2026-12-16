@@ -13,7 +13,7 @@ function qui(salon) {
   const g = salon.partenaire?.genre
   const debut = g === 'homme' ? 'Un homme' : g === 'femme' ? 'Une femme' : 'Quelqu\'un'
   const z = salon.partenaire?.ville
-  if (z === 'Invitation') return `${debut} · ton invité(e)`
+  if (z === 'Invitation') return 'Ton ami(e) 👥'
   return z && z !== 'Monde' ? `${debut} · ${z}` : debut
 }
 
