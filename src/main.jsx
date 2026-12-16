@@ -7,7 +7,7 @@ import { initInstallation } from './lib/appareil.js'
 
 initInstallation()
 
-const estModeration = window.location.hash.startsWith('#/moderation')
+const estModeration = window.location.hash.startsWith('#/moderation') || new URLSearchParams(window.location.search).has('mod')
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>{estModeration ? <Moderation /> : <App />}</React.StrictMode>,

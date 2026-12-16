@@ -7,7 +7,6 @@ const NOM_MOTIF = Object.fromEntries(MOTIFS)
 export default function Moderation() {
   const [session, setSession] = useState(undefined)
   const [email, setEmail] = useState('')
-  const [mdp, setMdp] = useState('')
   const [msg, setMsg] = useState('')
   const [statut, setStatut] = useState('nouveau')
   const [liste, setListe] = useState(null)
@@ -45,6 +44,7 @@ export default function Moderation() {
 
   if (session === undefined) return <div className="mod">Chargement…</div>
 
+  // Connexion sans mot de passe : un lien est envoyé à l'adresse e-mail (seul le titulaire de la boîte peut l'ouvrir)
   if (!session)
     return (
       <form
@@ -52,15 +52,19 @@ export default function Moderation() {
         style={{ maxWidth: 380 }}
         onSubmit={async (e) => {
           e.preventDefault()
-          const { error } = await supabase.auth.signInWithPassword({ email, password: mdp })
-          if (error) setMsg('E-mail ou mot de passe incorrect.')
+          setMsg('Envoi…')
+          const { error } = await supabase.auth.signInWithOtp({
+            email: email.trim(),
+            options: { emailRedirectTo: `${window.location.origin}/?mod=1` },
+          })
+          setMsg(error ? 'Envoi impossible. Réessaie dans quelques minutes.' : 'Lien envoyé ! Ouvre l’e-mail reçu et touche le lien, sur cet appareil.')
         }}
       >
         <div className="logo">Ndakaru<b>.</b> · Modération</div>
+        <p className="mt">Entre ton e-mail : tu reçois un lien de connexion, sans mot de passe.</p>
         <input type="email" placeholder="E-mail" value={email} onChange={(e) => setEmail(e.target.value)} required />
-        <input type="password" placeholder="Mot de passe" value={mdp} onChange={(e) => setMdp(e.target.value)} required />
         {msg && <p className="mt">{msg}</p>}
-        <button className="cta" style={{ marginTop: 8 }}>Se connecter</button>
+        <button className="cta" style={{ marginTop: 8 }}>Recevoir le lien de connexion</button>
       </form>
     )
 
