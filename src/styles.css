@@ -259,3 +259,72 @@ kbd { display: none; font-family: inherit; font-size: 11px; font-weight: 600; co
 @media (hover: hover) and (min-width: 900px) {
   kbd { display: inline-block; }
 }
+
+/* Jeux (suite) */
+.grille-jeux { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.option.tuile { margin: 0; padding: 12px; min-height: 0; }
+.option.tuile b { font-size: 14.5px; margin-bottom: 2px; }
+.jeu-q { font-size: 15px; margin: 2px 0 10px; text-align: center; }
+.jeu-q.grand { font-size: 18px; font-weight: 700; margin: 10px 4px 4px; }
+.jeu-bt.ligne-bt { flex-direction: row; justify-content: space-between; padding: 12px 14px; min-height: 48px; text-align: left; }
+.jeu-bt.bon { box-shadow: inset 0 0 0 2px var(--ok); }
+.essais { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 8px; min-height: 8px; }
+.essai { background: var(--sf2); border-radius: 10px; padding: 6px 10px; font-weight: 700; font-size: 14px; }
+.essai.trouve { background: var(--ok); color: #062b27; }
+.plateau.morpion { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; max-width: 240px; margin: 0 auto; }
+.case { aspect-ratio: 1; background: var(--sf2); border-radius: 12px; font-size: 30px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.case.moi { color: var(--ac); }
+.case.lui { color: var(--ok); }
+.case:disabled { cursor: default; }
+.plateau.p4 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; max-width: 320px; margin: 0 auto; background: var(--sf2); border-radius: 14px; padding: 6px; }
+.colonne { display: flex; flex-direction: column; gap: 4px; padding: 2px; border-radius: 10px; }
+.colonne:not(:disabled):hover { background: rgba(127, 127, 127, 0.12); }
+.colonne:disabled { cursor: default; }
+.jeton { display: block; width: 100%; aspect-ratio: 1; border-radius: 50%; background: var(--bg); }
+.jeton.moi { background: var(--ac); }
+.jeton.lui { background: var(--ok); }
+.jeton.mini { display: inline-block; width: 10px; height: 10px; vertical-align: -1px; }
+.allumettes { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; padding: 8px 0; }
+.allumette { width: 6px; height: 40px; border-radius: 3px; background: linear-gradient(to bottom, var(--ac) 0 9px, #c9a26b 9px); }
+@media (min-width: 900px) {
+  .grille-jeux { grid-template-columns: 1fr 1fr; }
+  .panneau { max-width: 560px; }
+}
+
+/* Réglages fins du thème clair */
+:root[data-theme='clair'] { --ln: #e4e4e0; }
+:root[data-theme='clair'] .seg { background: var(--sf2); }
+:root[data-theme='clair'] .seg > .on { background: var(--sf); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
+:root[data-theme='clair'] .rond,
+:root[data-theme='clair'] .act,
+:root[data-theme='clair'] .sec,
+:root[data-theme='clair'] .suivant,
+:root[data-theme='clair'] .l-mini,
+:root[data-theme='clair'] .bloc,
+:root[data-theme='clair'] .carte-action,
+:root[data-theme='clair'] .jeu,
+:root[data-theme='clair'] .message-info,
+:root[data-theme='clair'] .attente,
+:root[data-theme='clair'] .l-apercu,
+:root[data-theme='clair'] .l-etape > span { box-shadow: inset 0 0 0 1px var(--ln); }
+:root[data-theme='clair'] .saisie textarea { background: var(--sf); box-shadow: inset 0 0 0 1px var(--ln); }
+:root[data-theme='clair'] .bulle.lui { background: var(--sf); box-shadow: inset 0 0 0 1px var(--ln); }
+:root[data-theme='clair'] .envoyer:disabled { background: var(--sf2); }
+:root[data-theme='clair'] .option,
+:root[data-theme='clair'] .chip,
+:root[data-theme='clair'] .jeu-bt,
+:root[data-theme='clair'] .jeu-ligne,
+:root[data-theme='clair'] .case,
+:root[data-theme='clair'] .essai,
+:root[data-theme='clair'] .champ,
+:root[data-theme='clair'] .jeu-input,
+:root[data-theme='clair'] .jeu-coche { background: var(--sf2); }
+:root[data-theme='clair'] .panneau .option { background: var(--bg); box-shadow: inset 0 0 0 1px var(--ln); }
+:root[data-theme='clair'] .l-apercu .bulle.lui { background: var(--bg); }
+:root[data-theme='clair'] .jeton:not(.moi):not(.lui) { background: var(--sf); }
+:root[data-theme='clair'] .voile { background: rgba(20, 20, 20, 0.35); }
+@media (min-width: 900px) {
+  :root[data-theme='clair'] .accueil-carte { box-shadow: inset 0 0 0 1px var(--ln); }
+  :root[data-theme='clair'] .accueil-carte .seg { background: var(--sf2); }
+  :root[data-theme='clair'] .ecran.discussion { background: var(--sf); }
+}

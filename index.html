@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-theme="clair">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
-    <meta name="theme-color" content="#121212" />
+    <meta name="theme-color" content="#f7f7f5" />
     <meta name="description" content="Ndakaru : discute anonymement avec un inconnu, à Dakar, en Afrique ou dans le monde. Sans compte." />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Ndakaru · Parle à quelqu'un au hasard" />
@@ -16,6 +16,10 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Ndakaru" />
     <title>Ndakaru · Parle à quelqu'un au hasard</title>
+    <script>
+      // Thème avant l'affichage (clair par défaut) pour éviter un flash
+      try { var t = JSON.parse(localStorage.getItem('ndk-theme-v2') || '"clair"'); document.documentElement.dataset.theme = t } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

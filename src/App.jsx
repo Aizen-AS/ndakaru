@@ -16,7 +16,7 @@ export default function App() {
     delete p.portee
     return { ...p, zone: zoneValide(p.zone) }
   })
-  const [theme, setTheme] = useState(() => lire('ndk-theme', 'sombre'))
+  const [theme, setTheme] = useState(() => lire('ndk-theme-v2', 'clair'))
   // Nouveaux visiteurs : landing d'abord. Habitués (choix déjà faits) : directement l'accueil.
   const [vue, setVue] = useState(() => ({ nom: prefs.genre && !window.location.hash.startsWith('#/bienvenue') ? 'accueil' : 'landing' }))
 
@@ -27,7 +27,7 @@ export default function App() {
   useEffect(() => {
     document.documentElement.dataset.theme = theme
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'clair' ? '#f7f7f5' : '#121212')
-    ecrire('ndk-theme', theme)
+    ecrire('ndk-theme-v2', theme)
   }, [theme])
 
   const commun = { prefs, setPrefs, theme, setTheme }

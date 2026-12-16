@@ -50,7 +50,7 @@ export default function Accueil({ prefs, setPrefs, theme, setTheme, onCommencer,
           <div className="mt">Sans compte. Les messages disparaissent à la fin.</div>
           <ul className="atouts">
             <li><b>🤝 Garder contact</b><span>Fais une demande : si l’autre accepte, il t’envoie son contact.</span></li>
-            <li><b>🎲 Jeux à deux</b><span>Tu préfères…, 2 vérités 1 mensonge, pierre-feuille-ciseaux.</span></li>
+            <li><b>🎲 11 jeux à deux</b><span>Morpion, Puissance 4, Quiz Sénégal, Tu préfères…, Devine le nombre et plus.</span></li>
             <li><b>⚑ Signalement</b><span>Les insultes sont masquées, les abus exclus.</span></li>
           </ul>
         </div>

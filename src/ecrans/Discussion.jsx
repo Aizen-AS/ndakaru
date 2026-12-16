@@ -4,7 +4,7 @@ import { analyser } from '../lib/filtre.js'
 import PanneauSignaler from './Signaler.jsx'
 import { alerteMessage } from '../lib/appareil.js'
 import Panneau from '../Panneau.jsx'
-import { JEUX, CarteInvitation, PartieEnCours } from './Jeux.jsx'
+import { JEUX, CATEGORIES, CarteInvitation, PartieEnCours } from './Jeux.jsx'
 import { PanneauContact, FicheContact } from './Contact.jsx'
 
 const ABSENCE_MAX = 10000 // ms avant de considérer que l'autre est parti
@@ -391,13 +391,20 @@ export default function Discussion({ prefs, salon, onFin, onSuivant, onQuitter }
         <Panneau onFermer={() => setPanneau(null)}>
           <h3>Jouer à deux</h3>
           <div className="mt petit" style={{ margin: '6px 0 4px' }}>L’autre reçoit une invitation et peut accepter ou refuser.</div>
-          {Object.entries(JEUX).map(([id, j]) => (
-            <button key={id} className="option" disabled={Boolean(jeu)} onClick={() => inviterJeu(id)}>
-              <b>{j.nom}</b>
-              <div className="mt petit">{j.detail}</div>
-            </button>
+          {jeu && <div className="mt petit" style={{ color: 'var(--err)' }}>Une partie est déjà en cours. Arrête-la pour en lancer une autre.</div>}
+          {CATEGORIES.map(([cat, titre]) => (
+            <div key={cat}>
+              <div className="lab">{titre.toUpperCase()}</div>
+              <div className="grille-jeux">
+                {Object.entries(JEUX).filter(([, j]) => j.cat === cat).map(([id, j]) => (
+                  <button key={id} className="option tuile" disabled={Boolean(jeu)} onClick={() => inviterJeu(id)}>
+                    <b>{j.nom}</b>
+                    <div className="mt petit">{j.detail}</div>
+                  </button>
+                ))}
+              </div>
+            </div>
           ))}
-          {jeu && <div className="mt petit">Une partie est déjà en cours.</div>}
         </Panneau>
       )}
       {panneau?.accepter && (
