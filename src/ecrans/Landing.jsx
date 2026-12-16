@@ -52,12 +52,23 @@ export default function Landing({ onCommencer }) {
 
       <section className="l-bloc">
         <h2>Comment ça marche</h2>
-        {ETAPES.map(([t, d], i) => (
-          <div className="l-etape" key={t}>
-            <span>{i + 1}</span>
-            <div><b>{t}</b><p>{d}</p></div>
-          </div>
-        ))}
+        <div className="l-etapes">
+          {ETAPES.map(([t, d], i) => (
+            <div className="l-etape" key={t}>
+              <span>{i + 1}</span>
+              <div><b>{t}</b><p>{d}</p></div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="l-bloc">
+        <h2>Dans chaque discussion</h2>
+        <div className="l-grille">
+          <div className="bloc"><b>🤝 Garder contact</b><p>Échangez WhatsApp, Snap ou Insta, seulement si vous acceptez tous les deux.</p></div>
+          <div className="bloc"><b>🎲 Jeux à deux</b><p>Tu préfères…, 2 vérités 1 mensonge, pierre-feuille-ciseaux.</p></div>
+          <div className="bloc"><b>⏭ Suivant</b><p>Pas de feeling ? Une touche et tu tombes sur quelqu’un d’autre.</p></div>
+        </div>
       </section>
 
       <section className="l-bloc">

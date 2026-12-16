@@ -42,11 +42,19 @@ export default function Accueil({ prefs, setPrefs, theme, setTheme, onCommencer,
   const pret = Boolean(prefs.genre)
 
   return (
-    <div className="ecran">
+    <div className="ecran large">
       <EnTete theme={theme} setTheme={setTheme} zone={prefs.zone} />
-      <div className="corps">
-        <h1 className="titre">Parle à quelqu'un<br />au hasard.</h1>
-        <div className="mt">Sans compte. Les messages disparaissent à la fin.</div>
+      <div className="corps accueil">
+        <div className="accueil-intro">
+          <h1 className="titre">Parle à quelqu'un<br />au hasard.</h1>
+          <div className="mt">Sans compte. Les messages disparaissent à la fin.</div>
+          <ul className="atouts">
+            <li><b>🤝 Garder contact</b><span>Échangez vos numéros si vous acceptez tous les deux.</span></li>
+            <li><b>🎲 Jeux à deux</b><span>Tu préfères…, 2 vérités 1 mensonge, pierre-feuille-ciseaux.</span></li>
+            <li><b>⚑ Signalement</b><span>Les insultes sont masquées, les abus exclus.</span></li>
+          </ul>
+        </div>
+        <div className="accueil-carte">
 
         {exclu && (
           <div className="message-info" style={{ marginTop: 14, color: 'var(--err)' }}>
@@ -76,16 +84,23 @@ export default function Accueil({ prefs, setPrefs, theme, setTheme, onCommencer,
         </div>
         <div className="mt petit" style={{ marginTop: 6 }}>{ZONES.find((z) => z.nom === prefs.zone)?.detail}</div>
 
-        <button className="lien" style={{ marginTop: 10, paddingLeft: 0, textDecoration: 'none' }} onClick={() => setInterets(true)}>
+        <button className="lien interets" onClick={() => setInterets(true)}>
           ✦ Centres d'intérêt{' '}
           <span style={{ color: 'var(--tx)' }}>
             {prefs.interets.length ? prefs.interets.join(', ') : '(facultatif)'}
           </span>{' '}
           ›
         </button>
+          <div className="cta-large">
+            <button className="cta" disabled={!pret} onClick={() => { preparerSon(); onCommencer() }}>
+              {pret ? 'Commencer' : 'Choisis « Je suis » pour commencer'}
+            </button>
+            <div className="mt petit centre" style={{ marginTop: 10 }}>En continuant, je confirme avoir 18 ans ou plus et j'accepte les règles.</div>
+          </div>
+        </div>
       </div>
 
-      <div className="pied">
+      <div className="pied pied-mobile">
         <button
           className="cta"
           disabled={!pret}

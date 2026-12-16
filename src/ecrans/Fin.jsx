@@ -27,9 +27,9 @@ export default function Fin({ prefs, theme, setTheme, fin, onRelancer, onAccueil
   }
 
   return (
-    <div className="ecran">
+    <div className="ecran large">
       <EnTete theme={theme} setTheme={setTheme} zone={prefs.zone} />
-      <div className="corps centre" style={{ paddingTop: 40 }}>
+      <div className="corps centre etroit" style={{ paddingTop: 40 }}>
         <h2 style={{ fontSize: 22, margin: '0 0 6px' }}>{titre}</h2>
         {sous && <div className="mt">{sous}</div>}
 
@@ -56,7 +56,7 @@ export default function Fin({ prefs, theme, setTheme, fin, onRelancer, onAccueil
         )}
       </div>
 
-      <div className="pied">
+      <div className="pied etroit">
         {fin.raison === 'mineur_moi' ? (
           <button className="cta" onClick={onAccueil}>Retour à l'accueil</button>
         ) : (

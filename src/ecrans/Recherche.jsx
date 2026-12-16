@@ -80,9 +80,9 @@ export default function Recherche({ prefs, theme, setTheme, onTrouve, onAnnuler,
   const lieu = elargi ? 'Monde' : prefs.zone
 
   return (
-    <div className="ecran">
+    <div className="ecran large">
       <EnTete theme={theme} setTheme={setTheme} zone={prefs.zone} />
-      <div className="corps centre">
+      <div className="corps centre etroit">
         <div className="attente" aria-hidden="true"><i /><i /><i /></div>
         <h2 style={{ fontSize: 22, margin: '24px 0 6px' }}>{erreur ? 'Oups' : 'On te trouve quelqu\'un'}</h2>
         <div className="mt">{cible} · {lieu}</div>
@@ -96,7 +96,7 @@ export default function Recherche({ prefs, theme, setTheme, onTrouve, onAnnuler,
           <div className="message-info" style={{ marginTop: 28 }}>On cherche maintenant dans le monde entier.</div>
         )}
       </div>
-      <div className="pied">
+      <div className="pied etroit">
         <div className="ligne">
           {annonce && (
             <button className="sec" style={{ flex: 1 }} onClick={() => setRester(true)}>Rester {prefs.zone === 'Dakar' ? 'sur Dakar' : 'en Afrique'}</button>

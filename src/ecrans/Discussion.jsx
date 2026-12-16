@@ -279,6 +279,16 @@ export default function Discussion({ prefs, salon, onFin, onSuivant, onQuitter }
     }
   }
 
+  // Échap = Suivant (deux fois pour confirmer), comme sur ordinateur
+  const suivantRef = useRef(null)
+  useEffect(() => {
+    const touche = (e) => {
+      if (e.key === 'Escape' && !panneau && !signaler) suivantRef.current?.()
+    }
+    window.addEventListener('keydown', touche)
+    return () => window.removeEventListener('keydown', touche)
+  }, [panneau, signaler])
+
   function suivant() {
     if (!confirmer) {
       setConfirmer(true)
@@ -289,9 +299,10 @@ export default function Discussion({ prefs, salon, onFin, onSuivant, onQuitter }
     terminer('suivant')
     onSuivant()
   }
+  suivantRef.current = suivant
 
   return (
-    <div className="ecran">
+    <div className="ecran discussion">
       <div className="barre">
         <button
           className="rond"
@@ -309,7 +320,17 @@ export default function Discussion({ prefs, salon, onFin, onSuivant, onQuitter }
             {statut === 'connexion' ? 'Connexion…' : statut === 'perdu' ? 'Connexion perdue, on attend son retour…' : 'En ligne'}
           </div>
         </div>
-        <button className="rond" aria-label="Signaler" onClick={() => setSignaler(true)}>⚑</button>
+        <div className="actions">
+          <button className={`act ${moiPret ? 'fait' : ''}`} aria-label="Garder contact" disabled={moiPret} onClick={() => setPanneau('contact')}>
+            <span>🤝</span><em className="court">{moiPret ? 'Proposé' : 'Contact'}</em><em className="long">{moiPret ? 'Contact proposé' : 'Garder contact'}</em>
+          </button>
+          <button className="act" aria-label="Jouer" onClick={() => setPanneau('jeux')}>
+            <span>🎲</span><em>Jouer</em>
+          </button>
+          <button className="act" aria-label="Signaler" onClick={() => setSignaler(true)}>
+            <span>⚑</span><em>Signaler</em>
+          </button>
+        </div>
       </div>
 
       <div className="fil" ref={fil}>
@@ -348,8 +369,8 @@ export default function Discussion({ prefs, salon, onFin, onSuivant, onQuitter }
       <div className="saisie">
         <button className={`suivant ${confirmer ? 'confirme' : ''}`} onClick={suivant}>
           {confirmer ? 'Sûr ?' : 'Suivant'}
+          <kbd>Échap</kbd>
         </button>
-        <button className="plus" aria-label="Garder contact ou jouer" onClick={() => setPanneau('actions')}>+</button>
         <textarea
           rows={1}
           value={texte}
@@ -363,17 +384,13 @@ export default function Discussion({ prefs, salon, onFin, onSuivant, onQuitter }
             }
           }}
         />
-        <button className="envoyer" aria-label="Envoyer" disabled={!texte.trim()} onClick={envoyer}>➤</button>
+        <button className="envoyer" aria-label="Envoyer" disabled={!texte.trim()} onClick={envoyer}><span>➤</span><em>Envoyer</em></button>
       </div>
 
-      {panneau === 'actions' && (
+      {panneau === 'jeux' && (
         <Panneau onFermer={() => setPanneau(null)}>
-          <h3>Plus</h3>
-          <button className="option" disabled={moiPret} onClick={() => setPanneau('contact')}>
-            <b>🤝 Garder contact</b>
-            <div className="mt petit">{moiPret ? 'Déjà proposé, en attente de sa réponse.' : 'Échanger vos numéros ou pseudos, seulement si vous acceptez tous les deux.'}</div>
-          </button>
-          <div className="lab">JOUER À DEUX</div>
+          <h3>Jouer à deux</h3>
+          <div className="mt petit" style={{ margin: '6px 0 4px' }}>L’autre reçoit une invitation et peut accepter ou refuser.</div>
           {Object.entries(JEUX).map(([id, j]) => (
             <button key={id} className="option" disabled={Boolean(jeu)} onClick={() => inviterJeu(id)}>
               <b>{j.nom}</b>
