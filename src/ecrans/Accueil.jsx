@@ -49,7 +49,7 @@ export default function Accueil({ prefs, setPrefs, theme, setTheme, onCommencer,
           <h1 className="titre">Parle à quelqu'un<br />au hasard.</h1>
           <div className="mt">Sans compte. Les messages disparaissent à la fin.</div>
           <ul className="atouts">
-            <li><b>🤝 Garder contact</b><span>Échangez vos numéros si vous acceptez tous les deux.</span></li>
+            <li><b>🤝 Garder contact</b><span>Fais une demande : si l’autre accepte, il t’envoie son contact.</span></li>
             <li><b>🎲 Jeux à deux</b><span>Tu préfères…, 2 vérités 1 mensonge, pierre-feuille-ciseaux.</span></li>
             <li><b>⚑ Signalement</b><span>Les insultes sont masquées, les abus exclus.</span></li>
           </ul>

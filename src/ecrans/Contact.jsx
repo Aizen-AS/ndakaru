@@ -51,16 +51,16 @@ export function FicheContact({ contact }) {
   )
 }
 
-// Panneau pour saisir son contact avant de le proposer / d'accepter
-export function PanneauContact({ accepter, onValider, onFermer }) {
+// Panneau pour saisir son contact quand on accepte une demande
+export function PanneauContact({ onValider, onFermer }) {
   const [c, setC] = useState(() => lire('ndk-contact', { type: 'whatsapp', valeur: '' }))
   const type = TYPES_CONTACT.find((t) => t.id === c.type) || TYPES_CONTACT[0]
   const pret = c.valeur.trim().length >= 3
   return (
     <Panneau onFermer={onFermer}>
-      <h3>{accepter ? 'Accepter de garder contact' : 'Garder contact'}</h3>
+      <h3>Envoyer mon contact</h3>
       <div className="mt petit" style={{ margin: '6px 0 12px' }}>
-        Ton contact n’est envoyé que si vous acceptez tous les deux. L’autre fait pareil de son côté.
+        Choisis ce que tu veux lui envoyer. Il ne sera envoyé qu’à cette personne.
       </div>
       <div className="seg" style={{ flexWrap: 'wrap' }}>
         {TYPES_CONTACT.map((t) => (
@@ -86,7 +86,7 @@ export function PanneauContact({ accepter, onValider, onFermer }) {
           onValider(v)
         }}
       >
-        {accepter ? 'Accepter et partager' : 'Proposer'}
+        Envoyer mon contact
       </button>
     </Panneau>
   )

@@ -32,15 +32,11 @@ export default function Discussion({ prefs, salon, onFin, onSuivant, onQuitter }
   const autre = salon.role === 'a' ? 'b' : 'a'
 
   // Garder contact (échange mutuel)
-  const [panneau, setPanneau] = useState(null) // 'actions' | 'contact' | 'accepter'
-  const [moiPret, setMoiPret] = useState(false)
-  const [luiPret, setLuiPret] = useState(false)
-  const moiPretRef = useRef(false)
-  const luiPretRef = useRef(false)
+  // Garder contact : A fait une demande ; si B accepte, B renseigne son contact et l'envoie à A.
+  const [panneau, setPanneau] = useState(null) // 'jeux' | { accepter: idDemande }
+  const [demandeEnvoyee, setDemandeEnvoyee] = useState(false)
   const mesInvitations = useRef({})
-  const monContact = useRef(null)
   const sonContact = useRef(null)
-  const contactEnvoye = useRef(false)
 
   // Jeux
   const [jeu, setJeu] = useState(null)
@@ -94,18 +90,16 @@ export default function Discussion({ prefs, salon, onFin, onSuivant, onQuitter }
     })
       .on('broadcast', { event: 'contact' }, ({ payload }) => {
         if (termine.current || !payload) return
-        if (payload.etape === 'propose') {
-          if (!luiPretRef.current) {
-            luiPretRef.current = true
-            setLuiPret(true)
-            if (!moiPretRef.current) {
-              ajouter({ de: 'sys', demandeContact: true })
-              alerteMessage()
-            }
-          }
-        } else if (payload.etape === 'donnees' && !sonContact.current) {
+        if (payload.etape === 'demande') {
+          ajouter({ de: 'sys', demande: { id: Math.random().toString(36).slice(2, 10), etat: 'attente' } })
+          alerteMessage()
+        } else if (payload.etape === 'refus') {
+          setDemandeEnvoyee(false)
+          ajouter({ de: 'sys', texte: 'L\'autre ne souhaite pas garder contact pour l\'instant.' })
+        } else if (payload.etape === 'donnees') {
           const c = { type: String(payload.type || ''), valeur: analyser(String(payload.valeur || '').slice(0, 60)).texte }
           sonContact.current = c
+          ajouter({ de: 'sys', texte: 'L\'autre a accepté et t\'a envoyé son contact 🎉' })
           ajouter({ de: 'sys', fiche: c })
           alerteMessage()
         }
@@ -199,24 +193,25 @@ export default function Discussion({ prefs, salon, onFin, onSuivant, onQuitter }
     if (fil.current) fil.current.scrollTop = fil.current.scrollHeight
   }, [messages, ecrit])
 
-  // Les deux ont accepté : chacun envoie son contact
-  useEffect(() => {
-    if (moiPret && luiPret && !contactEnvoye.current && monContact.current) {
-      contactEnvoye.current = true
-      envoyerEvt('contact', { etape: 'donnees', ...monContact.current })
-      ajouter({ de: 'sys', texte: 'Vous avez accepté tous les deux : contacts échangés ✓' })
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [moiPret, luiPret])
+  const majDemande = (id, etat) => setMessages((l) => l.map((m) => (m.demande?.id === id ? { ...m, demande: { ...m.demande, etat } } : m)))
 
-  function proposerContact(c) {
-    monContact.current = c
+  function demanderContact() {
+    if (demandeEnvoyee || termine.current) return
+    setDemandeEnvoyee(true)
+    envoyerEvt('contact', { etape: 'demande' })
+    ajouter({ de: 'sys', texte: 'Demande envoyée. Si l\'autre accepte, tu recevras son contact ici.' })
+  }
+
+  function refuserDemande(id) {
+    majDemande(id, 'refusee')
+    envoyerEvt('contact', { etape: 'refus' })
+  }
+
+  function envoyerMonContact(id, c) {
     setPanneau(null)
-    if (moiPretRef.current) return
-    moiPretRef.current = true
-    setMoiPret(true)
-    envoyerEvt('contact', { etape: 'propose' })
-    if (!luiPretRef.current) ajouter({ de: 'sys', texte: 'Tu as proposé de garder contact. Ton contact ne sera envoyé que si l\'autre accepte.' })
+    majDemande(id, 'acceptee')
+    envoyerEvt('contact', { etape: 'donnees', ...c })
+    ajouter({ de: 'sys', texte: 'Ton contact a été envoyé ✓' })
   }
 
   function inviterJeu(type) {
@@ -321,8 +316,8 @@ export default function Discussion({ prefs, salon, onFin, onSuivant, onQuitter }
           </div>
         </div>
         <div className="actions">
-          <button className={`act ${moiPret ? 'fait' : ''}`} aria-label="Garder contact" disabled={moiPret} onClick={() => setPanneau('contact')}>
-            <span>🤝</span><em className="court">{moiPret ? 'Proposé' : 'Contact'}</em><em className="long">{moiPret ? 'Contact proposé' : 'Garder contact'}</em>
+          <button className={`act ${demandeEnvoyee ? 'fait' : ''}`} aria-label="Garder contact" disabled={demandeEnvoyee} onClick={demanderContact}>
+            <span>🤝</span><em className="court">{demandeEnvoyee ? 'Envoyé' : 'Contact'}</em><em className="long">{demandeEnvoyee ? 'Demande envoyée' : 'Garder contact'}</em>
           </button>
           <button className="act" aria-label="Jouer" onClick={() => setPanneau('jeux')}>
             <span>🎲</span><em>Jouer</em>
@@ -341,14 +336,19 @@ export default function Discussion({ prefs, salon, onFin, onSuivant, onQuitter }
         {messages.map((m) =>
           m.fiche ? (
             <FicheContact key={m.id} contact={m.fiche} />
-          ) : m.demandeContact ? (
-            moiPret ? null : (
+          ) : m.demande ? (
+            m.demande.etat === 'attente' ? (
               <div key={m.id} className="carte-action">
-                <div><b>L’autre propose de garder contact</b></div>
-                <div className="mt petit">Ses coordonnées s’afficheront si tu acceptes aussi.</div>
-                <button className="cta petit-bt" style={{ marginTop: 10, width: '100%' }} onClick={() => setPanneau('accepter')}>Accepter</button>
+                <div><b>L’autre aimerait garder contact avec toi</b></div>
+                <div className="mt petit">Si tu acceptes, tu choisis le contact à lui envoyer (WhatsApp, Snap, Insta…).</div>
+                <div className="ligne" style={{ marginTop: 10 }}>
+                  <button className="sec petit-bt" onClick={() => refuserDemande(m.demande.id)}>Refuser</button>
+                  <button className="cta petit-bt" onClick={() => setPanneau({ accepter: m.demande.id })}>Accepter</button>
+                </div>
               </div>
-            )
+            ) : m.demande.etat === 'refusee' ? (
+              <div key={m.id} className="sys">Tu as refusé de garder contact.</div>
+            ) : null
           ) : m.invitation ? (
             m.invitation.etat === 'attente' ? (
               <CarteInvitation key={m.id} invitation={m.invitation} onAccepter={() => repondreJeu(m.invitation, true)} onRefuser={() => repondreJeu(m.invitation, false)} />
@@ -400,8 +400,8 @@ export default function Discussion({ prefs, salon, onFin, onSuivant, onQuitter }
           {jeu && <div className="mt petit">Une partie est déjà en cours.</div>}
         </Panneau>
       )}
-      {(panneau === 'contact' || panneau === 'accepter') && (
-        <PanneauContact accepter={panneau === 'accepter'} onValider={proposerContact} onFermer={() => setPanneau(null)} />
+      {panneau?.accepter && (
+        <PanneauContact onValider={(c) => envoyerMonContact(panneau.accepter, c)} onFermer={() => setPanneau(null)} />
       )}
 
       {signaler && (
