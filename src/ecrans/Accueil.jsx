@@ -28,7 +28,7 @@ export function EnTete({ theme, setTheme, zone }) {
         {nb && nb.total >= 10 && (
           <div className="enligne">
             <i />
-            {Number(nb.total).toLocaleString('fr-FR')} en ligne{zone && zone !== 'Monde' && nb.ville ? ` · ${nb.ville} ${zone === 'Dakar' ? 'à Dakar' : 'en Afrique'}` : ''}
+            {Number(nb.total).toLocaleString('fr-FR')} en ligne
           </div>
         )}
       </div>
