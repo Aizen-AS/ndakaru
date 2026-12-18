@@ -37,14 +37,14 @@ async function rpc(nom, args) {
 }
 
 export const api = {
-  // elargi = true : accepter quelqu'un de n'importe quelle zone
+  // Une seule file pour tout le Sénégal
   rejoindre: (p, elargi = false) =>
     rpc('rejoindre', {
       p_token: jeton(),
       p_genre: p.genre,
       p_cherche: p.cherche,
-      p_ville: p.zone,
-      p_portee: elargi || p.zone === 'Monde' ? 'senegal' : 'ville',
+      p_ville: 'Sénégal',
+      p_portee: 'senegal',
       p_interets: p.interets || [],
     }),
   etat: () => rpc('etat', { p_token: jeton() }),

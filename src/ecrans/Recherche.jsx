@@ -9,7 +9,7 @@ const ATTENTE_AVANT_ELARGIR = 20 // secondes dans sa zone avant d'élargir à to
 const ATTENTE_AVANT_AUTRE_GENRE = 15 // secondes avant de proposer l'autre genre si personne du genre voulu n'est dispo
 
 export default function Recherche({ prefs, theme, setTheme, onTrouve, onAnnuler, onExclu, onRobot }) {
-  const [elargi, setElargi] = useState(prefs.zone === 'Monde')
+  const [elargi, setElargi] = useState(true) // une seule file : pas d'élargissement
   const [secondes, setSecondes] = useState(0)
   const [erreur, setErreur] = useState('')
   // Genre voulu indisponible : on l'annonce et on accepte tout le monde

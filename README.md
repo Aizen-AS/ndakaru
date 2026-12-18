@@ -1,6 +1,6 @@
 # Ndakaru
 
-Discussion écrite anonyme entre inconnus : Dakar, Afrique ou Monde. Sans compte, messages non conservés. Garder contact (échange mutuel), 3 jeux à deux, installable sur téléphone.
+Discussion écrite anonyme entre inconnus : Dakar et tout le Sénégal. Sans compte, messages non conservés. Garder contact (échange mutuel), 3 jeux à deux, installable sur téléphone.
 
 ## Technique
 - Interface : React + Vite

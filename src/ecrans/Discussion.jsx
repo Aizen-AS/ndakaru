@@ -14,7 +14,7 @@ function qui(salon) {
   const debut = g === 'homme' ? 'Un homme' : g === 'femme' ? 'Une femme' : 'Quelqu\'un'
   const z = salon.partenaire?.ville
   if (z === 'Invitation') return 'Ton ami(e) 👥'
-  return z && z !== 'Monde' ? `${debut} · ${z}` : debut
+  return debut
 }
 
 export default function Discussion({ prefs, salon, onFin, onSuivant, onQuitter }) {

@@ -63,7 +63,7 @@ export default function Fin({ prefs, theme, setTheme, fin, onRelancer, onAccueil
           <>
             <button className="cta" onClick={onRelancer}>Discuter avec quelqu'un d'autre</button>
             <button className="lien" style={{ display: 'block', margin: '8px auto 0', textDecoration: 'none' }} onClick={onAccueil}>
-              {cible} · {prefs.zone} · <u>Modifier</u>
+              {cible} · <u>Modifier</u>
             </button>
           </>
         )}

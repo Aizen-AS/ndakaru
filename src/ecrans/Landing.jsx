@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react'
 import { api } from '../lib/api.js'
-import { ZONES } from '../lib/zones.js'
 import Panneau from '../Panneau.jsx'
 import { Regles, Confidentialite } from './Reglages.jsx'
 import BoutonInstaller from '../Installer.jsx'
 import { SEUIL_EN_LIGNE } from './Accueil.jsx'
 
 const ETAPES = [
-  ['Dis qui tu es', 'Homme ou femme, et à qui tu veux parler : Dakar, Afrique ou Monde. Rien d’autre.'],
+  ['Dis qui tu es', 'Homme ou femme, et à qui tu veux parler. Rien d’autre.'],
   ['On te trouve quelqu’un', 'En quelques secondes, tu es connecté à quelqu’un.'],
   ['Discute ou passe', 'Si le courant passe, continuez. Sinon, «\u00a0Suivant\u00a0».'],
 ]
@@ -38,7 +37,7 @@ export default function Landing({ onCommencer }) {
           <div className="enligne"><i />{nb.toLocaleString('fr-FR')} personnes en ligne</div>
         )}
         <h1>Parle à quelqu’un<br />au hasard.</h1>
-        <p>Ndakaru te met en relation avec un inconnu, à Dakar, en Afrique ou n’importe où dans le monde. Sans compte, sans nom.</p>
+        <p>Ndakaru te met en relation avec un inconnu, à Dakar et partout au Sénégal. Sans compte, sans nom.</p>
         <button className="cta" onClick={onCommencer}>Commencer à discuter</button>
         <div className="mt petit centre" style={{ marginTop: 10 }}>Gratuit · Réservé aux 18 ans et plus</div>
         <BoutonInstaller style={{ width: '100%', marginTop: 14 }} />
@@ -77,15 +76,6 @@ export default function Landing({ onCommencer }) {
         <div className="l-grille">
           {PROMESSES.map(([t, d]) => (
             <div className="bloc" key={t}><b>{t}</b><p>{d}</p></div>
-          ))}
-        </div>
-      </section>
-
-      <section className="l-bloc">
-        <h2>Trois espaces</h2>
-        <div className="l-grille">
-          {ZONES.map((z) => (
-            <div className="bloc" key={z.nom}><b>{z.nom}</b><p>{z.detail}</p></div>
           ))}
         </div>
       </section>

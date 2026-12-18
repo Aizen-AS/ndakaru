@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from '../lib/api.js'
-import { ZONES, INTERETS } from '../lib/zones.js'
+import { INTERETS } from '../lib/zones.js'
 import Panneau from '../Panneau.jsx'
 import Reglages from './Reglages.jsx'
 import { preparerSon } from '../lib/appareil.js'
@@ -88,14 +88,6 @@ export default function Accueil({ prefs, setPrefs, theme, setTheme, onCommencer,
           <button className={prefs.cherche === 'femme' ? 'on' : ''} onClick={() => maj('cherche', 'femme')}>Femme</button>
           <button className={prefs.cherche === 'tous' ? 'on' : ''} onClick={() => maj('cherche', 'tous')}>Peu importe</button>
         </div>
-
-        <div className="lab">AVEC QUELQU'UN DE</div>
-        <div className="seg">
-          {ZONES.map((z) => (
-            <button key={z.nom} className={prefs.zone === z.nom ? 'on' : ''} onClick={() => maj('zone', z.nom)}>{z.nom}</button>
-          ))}
-        </div>
-        <div className="mt petit" style={{ marginTop: 6 }}>{ZONES.find((z) => z.nom === prefs.zone)?.detail}</div>
 
         <button className="lien interets" onClick={() => setInterets(true)}>
           ✦ Centres d'intérêt{' '}
