@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { analyser } from '../lib/filtre.js'
+import { JeuJamais, JeuVerite, JeuComplete, JeuCalcul, JeuReflexes, JeuDrapeaux, JeuGeant, JeuCarres, JeuMemoire, JeuBenn } from './Jeux2.jsx'
 
 // Jeux à deux. Les coups passent par le même canal que les messages.
 // Chaque partie : { id, type, inviteur (bool), graine }
@@ -9,12 +10,22 @@ export const JEUX = {
   note: { nom: 'Note de 1 à 5', detail: 'Notez la même chose, puis comparez.', cat: 'parler' },
   brise: { nom: 'Brise-glace', detail: 'Des questions pour vraiment se connaître.', cat: 'parler' },
   verites: { nom: '2 vérités, 1 mensonge', detail: 'Trouve le mensonge parmi trois phrases.', cat: 'parler' },
+  jamais: { nom: 'Je n’ai jamais…', detail: 'Déjà fait ou jamais ? Vous comparez.', cat: 'parler' },
+  verite: { nom: 'Vérité', detail: 'Une question perso chacun son tour. On peut passer.', cat: 'parler' },
+  complete: { nom: 'Complète la phrase', detail: 'Chacun répond, les réponses s’affichent en même temps.', cat: 'parler' },
   quiz: { nom: 'Quiz Sénégal & Afrique', detail: 'Mêmes questions, qui a le plus de points ?', cat: 'defi' },
   nombre: { nom: 'Devine le nombre', detail: 'Un nombre entre 1 et 100, en le moins d’essais.', cat: 'defi' },
   pfc: { nom: 'Pierre, feuille, ciseaux', detail: 'Le premier à 3 points gagne.', cat: 'defi' },
+  calcul: { nom: 'Calcul mental', detail: 'Le plus rapide à trouver marque le point.', cat: 'defi' },
+  reflexes: { nom: 'Réflexes', detail: 'Touche dès que ça devient vert. Le plus rapide gagne.', cat: 'defi' },
+  drapeaux: { nom: 'Drapeaux d’Afrique', detail: 'Reconnais le pays à partir du drapeau.', cat: 'defi' },
   morpion: { nom: 'Morpion', detail: 'Aligne 3 symboles avant l’autre.', cat: 'plateau' },
   p4: { nom: 'Puissance 4', detail: 'Aligne 4 jetons avant l’autre.', cat: 'plateau' },
   allumettes: { nom: 'Allumettes', detail: '15 allumettes, prends-en 1 à 3. Qui prend la dernière perd.', cat: 'plateau' },
+  geant: { nom: 'Morpion géant', detail: 'Grille 10 × 10 : aligne 5 symboles.', cat: 'plateau' },
+  carres: { nom: 'Points et carrés', detail: 'Ferme le plus de carrés. Un carré fermé = rejouer.', cat: 'plateau' },
+  memoire: { nom: 'Mémoire', detail: 'Retrouve les paires, chacun son tour.', cat: 'plateau' },
+  benn: { nom: 'Benn 🃏', detail: 'Jeu de cartes : même couleur ou même symbole, +2, +4, joker. Vide ta main le premier.', cat: 'plateau' },
 }
 
 export const CATEGORIES = [
@@ -120,6 +131,7 @@ export function PartieEnCours({ jeu, envoyer, abonner, onQuitter }) {
           const essais = (d.essais || []).map((e, i) => (i === p.i ? { ...e, r: p.r } : e))
           return { ...x, [p.manche]: { ...d, essais } }
         })
+        if (p.t === 'lui') setDonnees((x) => ({ ...x, [p.manche]: { ...x[p.manche], ['lui_' + p.k]: p.v } }))
         if (p.t === 'coup') setTour((l) => (p.i === l.length ? [...l, p.v] : l))
         if (p.t === 'rejouer') {
           setManche((m) => Math.max(m, p.manche))
@@ -151,13 +163,20 @@ export function PartieEnCours({ jeu, envoyer, abonner, onQuitter }) {
     setTour([])
     envoyer({ t: 'rejouer', manche: m })
   }
+  // Donnée libre partagée : la mienne en local, celle de l'autre arrive en 'lui_*'
+  const partager = (m, k, v) => {
+    setDonnees((x) => ({ ...x, [m]: { ...x[m], ['moi_' + k]: v } }))
+    envoyer({ t: 'lui', manche: m, k, v })
+  }
   // L'inviteur commence la première partie, puis on alterne.
   const jeCommence = (manche % 2 === 0) === jeu.inviteur
 
-  const props = { jeu, manche, c, coups, choisir, suite, donnees, setDonnees, envoyer, tour, jouerCoup, rejouer, jeCommence }
+  const props = { jeu, manche, c, coups, choisir, suite, donnees, setDonnees, envoyer, partager, tour, jouerCoup, rejouer, jeCommence }
   const Contenu = {
     preferes: JeuPreferes, accord: JeuAccord, note: JeuNote, brise: JeuBrise, quiz: JeuQuiz,
     pfc: JeuPfc, verites: JeuVerites, nombre: JeuNombre, morpion: JeuMorpion, p4: JeuP4, allumettes: JeuAllumettes,
+    jamais: JeuJamais, verite: JeuVerite, complete: JeuComplete, calcul: JeuCalcul, reflexes: JeuReflexes, drapeaux: JeuDrapeaux,
+    geant: JeuGeant, carres: JeuCarres, memoire: JeuMemoire, benn: JeuBenn,
   }[jeu.type]
 
   return (
