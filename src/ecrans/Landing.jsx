@@ -4,6 +4,7 @@ import { ZONES } from '../lib/zones.js'
 import Panneau from '../Panneau.jsx'
 import { Regles, Confidentialite } from './Reglages.jsx'
 import BoutonInstaller from '../Installer.jsx'
+import { SEUIL_EN_LIGNE } from './Accueil.jsx'
 
 const ETAPES = [
   ['Dis qui tu es', 'Homme ou femme, et à qui tu veux parler : Dakar, Afrique ou Monde. Rien d’autre.'],
@@ -33,7 +34,7 @@ export default function Landing({ onCommencer }) {
       </header>
 
       <section className="l-hero">
-        {nb >= 10 && (
+        {nb >= SEUIL_EN_LIGNE && (
           <div className="enligne"><i />{nb.toLocaleString('fr-FR')} personnes en ligne</div>
         )}
         <h1>Parle à quelqu’un<br />au hasard.</h1>

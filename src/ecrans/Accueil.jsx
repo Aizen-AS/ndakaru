@@ -7,6 +7,9 @@ import { preparerSon } from '../lib/appareil.js'
 import { estVerifie } from '../lib/humain.js'
 import PanneauVerification from '../Verification.jsx'
 
+// Le nombre réel de personnes en ligne ne s'affiche qu'à partir de ce seuil.
+export const SEUIL_EN_LIGNE = 100
+
 export function EnTete({ theme, setTheme, zone }) {
   const [nb, setNb] = useState(null)
   const [reglages, setReglages] = useState(false)
@@ -25,7 +28,7 @@ export function EnTete({ theme, setTheme, zone }) {
     <div className="haut">
       <div>
         <div className="logo">Ndakaru<b>.</b></div>
-        {nb && nb.total >= 10 && (
+        {nb && nb.total >= SEUIL_EN_LIGNE && (
           <div className="enligne">
             <i />
             {Number(nb.total).toLocaleString('fr-FR')} en ligne
