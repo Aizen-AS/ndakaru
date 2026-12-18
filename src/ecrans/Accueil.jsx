@@ -8,12 +8,29 @@ import { estVerifie } from '../lib/humain.js'
 import PanneauVerification from '../Verification.jsx'
 
 export function EnTete({ theme, setTheme, zone }) {
-  // Le nombre de personnes en ligne n'est plus affiché.
+  const [nb, setNb] = useState(null)
   const [reglages, setReglages] = useState(false)
+  useEffect(() => {
+    let actif = true
+    const lireNb = () =>
+      api.enLigne(zone).then((r) => actif && setNb(r)).catch(() => {})
+    lireNb()
+    const t = setInterval(lireNb, 30000)
+    return () => {
+      actif = false
+      clearInterval(t)
+    }
+  }, [zone])
   return (
     <div className="haut">
       <div>
         <div className="logo">Ndakaru<b>.</b></div>
+        {nb && nb.total >= 10 && (
+          <div className="enligne">
+            <i />
+            {Number(nb.total).toLocaleString('fr-FR')} en ligne
+          </div>
+        )}
       </div>
       <button className="rond" aria-label="Réglages" onClick={() => setReglages(true)}>⚙</button>
       {reglages && <Reglages theme={theme} setTheme={setTheme} onFermer={() => setReglages(false)} />}

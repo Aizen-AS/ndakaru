@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { api } from '../lib/api.js'
 import { ZONES } from '../lib/zones.js'
 import Panneau from '../Panneau.jsx'
 import { Regles, Confidentialite } from './Reglages.jsx'
@@ -17,7 +18,12 @@ const PROMESSES = [
 ]
 
 export default function Landing({ onCommencer }) {
+  const [nb, setNb] = useState(null)
   const [texte, setTexte] = useState(null)
+
+  useEffect(() => {
+    api.enLigne(null).then((r) => setNb(Number(r?.total) || 0)).catch(() => {})
+  }, [])
 
   return (
     <div className="landing">
@@ -27,6 +33,9 @@ export default function Landing({ onCommencer }) {
       </header>
 
       <section className="l-hero">
+        {nb >= 10 && (
+          <div className="enligne"><i />{nb.toLocaleString('fr-FR')} personnes en ligne</div>
+        )}
         <h1>Parle à quelqu’un<br />au hasard.</h1>
         <p>Ndakaru te met en relation avec un inconnu, à Dakar, en Afrique ou n’importe où dans le monde. Sans compte, sans nom.</p>
         <button className="cta" onClick={onCommencer}>Commencer à discuter</button>
