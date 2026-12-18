@@ -49,7 +49,8 @@ export const api = {
     }),
   etat: () => rpc('etat', { p_token: jeton() }),
   quitterFile: () => rpc('quitter_file', { p_token: jeton() }).catch(() => {}),
-  ping: (ville) => rpc('ping', { p_token: jeton(), p_ville: ville }).catch(() => {}),
+  ping: (ville, etat = 'discussion', salon = null) =>
+    rpc('ping2', { p_token: jeton(), p_ville: ville, p_etat: etat, p_salon: salon }).catch(() => {}),
   enLigne: (ville) => rpc('en_ligne', { p_ville: ville }),
   avis: (salon, valeur) => rpc('donner_avis', { p_token: jeton(), p_salon: salon, p_valeur: valeur }),
   // Invitation d'un ami pendant l'attente

@@ -1,0 +1,3 @@
+-- Appliquée le 18/12/2026 (migration « tableau_de_bord_moderation ») :
+-- presence.etat + presence.salon, table stats_heure, _stat écrit aussi par heure,
+-- ping2(p_token, p_ville, p_etat, p_salon), mod_direct(), mod_periode(debut, fin, pas, h_debut, h_fin).

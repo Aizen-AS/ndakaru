@@ -38,6 +38,17 @@ export default function App() {
     api.compter('visite')
   }, [])
 
+  // Présence (pour le tableau de bord modérateur) : sur le site ou en recherche.
+  // En discussion, c'est l'écran Discussion qui signale la présence.
+  useEffect(() => {
+    if (vue.nom === 'discussion') return
+    const etat = vue.nom === 'recherche' ? 'recherche' : 'site'
+    const signaler = () => { if (!document.hidden) api.ping(ZONE_UNIQUE, etat) }
+    signaler()
+    const t = setInterval(signaler, 30000)
+    return () => clearInterval(t)
+  }, [vue.nom])
+
   useEffect(() => {
     document.documentElement.dataset.theme = theme
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'clair' ? '#f7f7f5' : '#121212')
