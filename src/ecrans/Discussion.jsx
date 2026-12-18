@@ -24,6 +24,11 @@ export default function Discussion({ prefs, salon, onFin, onSuivant, onQuitter }
   const [statut, setStatut] = useState('connexion')
   const [confirmer, setConfirmer] = useState(false)
   const [signaler, setSignaler] = useState(false)
+  // Répondre à un message précis
+  const [reponse, setReponse] = useState(null) // { id, texte, de }
+  const [eclaire, setEclaire] = useState(null)
+  const zoneSaisie = useRef(null)
+  const messagesRef = useRef([])
   const canal = useRef(null)
   const termine = useRef(false)
   const fil = useRef(null)
@@ -50,8 +55,13 @@ export default function Discussion({ prefs, salon, onFin, onSuivant, onQuitter }
   const majInvitation = (id, etat) => setMessages((l) => l.map((m) => (m.invitation?.id === id ? { ...m, invitation: { ...m.invitation, etat } } : m)))
   const envoyerEvt = (event, payload) => canal.current?.send({ type: 'broadcast', event, payload }).catch(() => {})
 
+  const nouvelId = () => Math.random().toString(36).slice(2, 12)
   const ajouter = (m) => {
-    setMessages((l) => [...l, { id: Math.random().toString(36).slice(2), ...m }])
+    setMessages((l) => {
+      const n = [...l, { id: nouvelId(), ...m }]
+      messagesRef.current = n
+      return n
+    })
     if (m.de !== 'sys') {
       transcription.current = [...transcription.current, { de: m.de, texte: m.texte, t: new Date().toISOString() }].slice(-60)
     }
@@ -93,7 +103,15 @@ export default function Discussion({ prefs, salon, onFin, onSuivant, onQuitter }
       const r = analyser(payload?.texte)
       if (!r.texte.trim()) return
       setEcrit(false)
-      ajouter({ de: 'autre', texte: r.texte })
+      // Citation : on reprend le message d'origine chez nous (jamais le texte envoyé par l'autre)
+      let rep = null
+      const idRep = typeof payload?.rep === 'string' ? payload.rep.slice(0, 20) : null
+      if (idRep) {
+        const orig = messagesRef.current.find((x) => x.mid === idRep)
+        rep = orig ? { id: idRep, texte: orig.texte, de: orig.de } : { id: idRep, texte: 'Message', de: 'inconnu' }
+      }
+      const mid = typeof payload?.id === 'string' ? payload.id.slice(0, 20) : nouvelId()
+      ajouter({ de: 'autre', texte: r.texte, mid, rep })
       alerteMessage()
       if (r.mineur) {
         ajouter({ de: 'sys', alerte: true, texte: 'L\'autre personne semble avoir moins de 18 ans. La discussion est arrêtée.' })
@@ -275,9 +293,12 @@ export default function Discussion({ prefs, salon, onFin, onSuivant, onQuitter }
       return
     }
     dernierEnvoi.current.push(maintenant)
-    canal.current?.send({ type: 'broadcast', event: 'msg', payload: { texte: r.texte } })
+    const mid = nouvelId()
+    const rep = reponse
+    setReponse(null)
+    canal.current?.send({ type: 'broadcast', event: 'msg', payload: { texte: r.texte, id: mid, ...(rep ? { rep: rep.id } : {}) } })
     nbEnvoyes.current += 1
-    ajouter({ de: 'moi', texte: r.texte })
+    ajouter({ de: 'moi', texte: r.texte, mid, rep })
     if (r.masque) {
       ajouter({ de: 'sys', alerte: true, texte: 'Une partie de ton message a été masquée : les insultes ne sont pas autorisées.' })
     }
@@ -297,11 +318,28 @@ export default function Discussion({ prefs, salon, onFin, onSuivant, onQuitter }
   const suivantRef = useRef(null)
   useEffect(() => {
     const touche = (e) => {
-      if (e.key === 'Escape' && !panneau && !signaler) suivantRef.current?.()
+      if (e.key !== 'Escape' || panneau || signaler) return
+      // Échap annule d'abord la réponse en cours
+      if (reponse) return setReponse(null)
+      suivantRef.current?.()
     }
     window.addEventListener('keydown', touche)
     return () => window.removeEventListener('keydown', touche)
-  }, [panneau, signaler])
+  }, [panneau, signaler, reponse])
+
+  function repondreA(m) {
+    if (termine.current || !m.mid) return
+    setReponse({ id: m.mid, texte: m.texte, de: m.de })
+    setTimeout(() => zoneSaisie.current?.focus(), 0)
+  }
+
+  function allerA(id) {
+    const el = fil.current?.querySelector(`[data-mid="${id}"]`)
+    if (!el) return
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    setEclaire(id)
+    setTimeout(() => setEclaire((x) => (x === id ? null : x)), 1300)
+  }
 
   function suivant() {
     if (!confirmer) {
@@ -377,7 +415,7 @@ export default function Discussion({ prefs, salon, onFin, onSuivant, onQuitter }
           ) : m.de === 'sys' ? (
             <div key={m.id} className={`sys ${m.alerte ? 'alerte' : ''}`}>{m.texte}</div>
           ) : (
-            <div key={m.id} className={`bulle ${m.de === 'moi' ? 'moi' : 'lui'}`}>{m.texte}</div>
+            <Message key={m.id} m={m} eclaire={eclaire === m.mid} onRepondre={() => repondreA(m)} onCitation={allerA} />
           ),
         )}
       </div>
@@ -385,12 +423,22 @@ export default function Discussion({ prefs, salon, onFin, onSuivant, onQuitter }
 
       {jeu && <PartieEnCours key={jeu.id} jeu={jeu} envoyer={(p) => envoyerEvt('jeu', { ...p, id: jeu.id })} abonner={abonnerJeu} onQuitter={quitterJeu} />}
 
+      {reponse && (
+        <div className="reponse-barre">
+          <div className="reponse-cite">
+            <b>Réponse {reponse.de === 'moi' ? 'à ton message' : 'à l’autre'}</b>
+            <span>{reponse.texte}</span>
+          </div>
+          <button className="reponse-fermer" aria-label="Annuler la réponse" onClick={() => setReponse(null)}>✕</button>
+        </div>
+      )}
       <div className="saisie">
         <button className={`suivant ${confirmer ? 'confirme' : ''}`} onClick={suivant}>
           {confirmer ? 'Sûr ?' : 'Suivant'}
           <kbd>Échap</kbd>
         </button>
         <textarea
+          ref={zoneSaisie}
           rows={1}
           value={texte}
           placeholder="Message…"
@@ -440,6 +488,64 @@ export default function Discussion({ prefs, salon, onFin, onSuivant, onQuitter }
           }}
         />
       )}
+    </div>
+  )
+}
+
+// Bulle de message avec citation, bouton « Répondre » (ordinateur) et glisser vers la droite (téléphone)
+function Message({ m, eclaire, onRepondre, onCitation }) {
+  const [dx, setDx] = useState(0)
+  const depart = useRef(null)
+  const moi = m.de === 'moi'
+  const debut = (e) => {
+    const t = e.touches[0]
+    depart.current = { x: t.clientX, y: t.clientY, actif: null }
+  }
+  const bouge = (e) => {
+    const d = depart.current
+    if (!d) return
+    const t = e.touches[0]
+    const x = t.clientX - d.x
+    const y = t.clientY - d.y
+    if (d.actif === null && (Math.abs(x) > 8 || Math.abs(y) > 8)) d.actif = x > 0 && Math.abs(x) > Math.abs(y) * 1.5
+    if (d.actif) {
+      d.dx = Math.max(0, Math.min(80, x))
+      setDx(d.dx)
+    }
+  }
+  const fin = () => {
+    if ((depart.current?.dx || 0) > 55) {
+      onRepondre()
+      if (navigator.vibrate) navigator.vibrate(15)
+    }
+    depart.current = null
+    setDx(0)
+  }
+  const bouton = (
+    <button className="bt-repondre" aria-label="Répondre" title="Répondre" onClick={onRepondre}>↩</button>
+  )
+  return (
+    <div className={`ligne-msg ${moi ? 'a-moi' : 'a-lui'}${eclaire ? ' eclaire' : ''}`} data-mid={m.mid}>
+      {moi && bouton}
+      <div
+        className={`bulle ${moi ? 'moi' : 'lui'}`}
+        style={dx ? { transform: `translateX(${dx}px)`, transition: 'none' } : undefined}
+        onTouchStart={debut}
+        onTouchMove={bouge}
+        onTouchEnd={fin}
+        onTouchCancel={fin}
+        onDoubleClick={onRepondre}
+      >
+        {dx > 20 && <span className="indice-repondre" style={{ opacity: Math.min(1, dx / 55) }}>↩</span>}
+        {m.rep && (
+          <button className="citation" onClick={() => onCitation(m.rep.id)}>
+            <b>{m.rep.de === 'moi' ? 'Toi' : m.rep.de === 'autre' ? 'L’autre' : 'Message'}</b>
+            <span>{m.rep.texte}</span>
+          </button>
+        )}
+        {m.texte}
+      </div>
+      {!moi && bouton}
     </div>
   )
 }
