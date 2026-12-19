@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { analyser } from '../lib/filtre.js'
+import { pris, melanger } from './jeuxOutils.js'
 import { JeuJamais, JeuVerite, JeuComplete, JeuCalcul, JeuReflexes, JeuDrapeaux, JeuGeant, JeuCarres, JeuMemoire, JeuBenn } from './Jeux2.jsx'
 
 // Jeux à deux. Les coups passent par le même canal que les messages.
@@ -34,63 +35,20 @@ export const CATEGORIES = [
   ['plateau', 'Jeux de plateau'],
 ]
 
-const PREFERES = [
-  ['Thiéboudienne', 'Yassa'], ['Vivre à Dakar', 'Vivre à l’étranger'], ['Plage le dimanche', 'Grasse matinée'],
-  ['Mbalax', 'Rap galsen'], ['Lutte', 'Foot'], ['Être riche et seul', 'Être pauvre et entouré'], ['Appel', 'Message'],
-  ['Ataya toute la nuit', 'Dormir tôt'], ['Voyager seul', 'Voyager en groupe'], ['Savoir voler', 'Être invisible'],
-  ['Mariage en grand', 'Mariage simple'], ['Être ton propre patron', 'Salarié bien payé'], ['Série', 'Film'],
-  ['Matin', 'Soir'], ['Plus jamais avoir chaud', 'Plus jamais de coupure de courant'], ['Connaître ton futur', 'Changer ton passé'],
-  ['Mer', 'Campagne'], ['Ville calme', 'Ville animée'], ['Chien', 'Chat'], ['Dibi', 'Fataya'],
-  ['Tabaski en famille', 'Tabaski entre amis'], ['Bissap', 'Bouye'], ['Car rapide', 'Taxi'], ['Avoir 1 million maintenant', 'Avoir 10 millions dans 5 ans'],
-]
+const PREFERES = [["Thiéboudienne", "Yassa"], ["Vivre à Dakar", "Vivre à l’étranger"], ["Plage le dimanche", "Grasse matinée"], ["Mbalax", "Rap galsen"], ["Lutte", "Foot"], ["Être riche et seul", "Être pauvre et entouré"], ["Appel", "Message"], ["Ataya toute la nuit", "Dormir tôt"], ["Voyager seul", "Voyager en groupe"], ["Savoir voler", "Être invisible"], ["Mariage en grand", "Mariage simple"], ["Être ton propre patron", "Salarié bien payé"], ["Connaître ton futur", "Changer ton passé"], ["Plus jamais avoir chaud", "Plus jamais de coupure de courant"], ["Avoir 1 million maintenant", "Avoir 10 millions dans 5 ans"], ["Dibi", "Fataya"], ["Bissap", "Bouye"], ["Être respecté", "Être aimé"], ["Une vie longue et calme", "Une vie courte et intense"], ["Dire toujours la vérité", "Pouvoir mentir sans jamais être découvert"], ["Savoir ce que les gens pensent de toi", "Ne jamais le savoir"], ["Réussir sans diplôme", "Avoir un diplôme sans réussir"], ["Un grand amour qui finit", "Une relation tranquille qui dure"], ["Revivre ta meilleure journée", "Vivre une journée de ton futur"], ["Être célèbre au Sénégal", "Être inconnu mais très riche"], ["Perdre tous tes souvenirs", "Ne plus pouvoir en créer de nouveaux"], ["Pardonner sans oublier", "Oublier sans pardonner"], ["Un travail passionnant mal payé", "Un travail ennuyeux très bien payé"], ["Vivre au village avec tout le confort", "Vivre en ville sans confort"], ["Que tes parents lisent tes messages", "Que ton ex lise tes messages"], ["Avoir raison", "Avoir la paix"], ["Être le plus intelligent de la salle", "Être le plus drôle de la salle"], ["Un ami très honnête", "Un ami toujours loyal"], ["Construire au pays", "Réussir à l’étranger"], ["Parler toutes les langues", "Jouer de tous les instruments"], ["Savoir exactement quand tu vas mourir", "Ne jamais savoir"], ["Un mariage d’amour sans argent", "Un mariage de raison très confortable"], ["Que tout le monde t’oublie", "Que tout le monde se souvienne de ta pire honte"], ["Vivre 100 ans en bonne santé seul", "Vivre 70 ans entouré"], ["Changer le monde sans que personne le sache", "Être célèbre sans rien changer"], ["Une vérité qui fait mal", "Un mensonge qui rassure"], ["Être parent jeune", "Être parent tard"], ["Travailler pour une grande entreprise", "Lancer ton propre business"], ["Ne plus jamais utiliser les réseaux sociaux", "Ne plus jamais regarder de séries ni de films"], ["Retourner à 15 ans avec ta tête d’aujourd’hui", "Avoir 40 ans demain avec tout réussi"], ["Vivre dans le passé (Sénégal des années 60)", "Vivre dans le futur (Sénégal de 2080)"], ["Être très beau / belle", "Être très charismatique"], ["Gagner tous les débats", "Ne jamais te disputer"], ["Un mariage polygame heureux", "Un mariage monogame compliqué"], ["Être aimé par beaucoup de gens", "Être compris par une seule personne"]]
 
-const AFFIRMATIONS = [
-  'L’argent fait le bonheur.', 'Le premier rendez-vous, c’est l’homme qui paie.', 'On peut être ami avec son ex.',
-  'Il vaut mieux étudier à l’étranger.', 'Le mariage avant 25 ans, c’est trop tôt.', 'Les réseaux sociaux rendent malheureux.',
-  'Le foot est plus important que la lutte.', 'On doit tout dire à son partenaire.', 'Le télétravail, c’est l’avenir.',
-  'Un vrai ami répond toujours au téléphone.', 'Il faut savoir cuisiner pour se marier.', 'Dakar est la plus belle ville d’Afrique.',
-  'La jalousie est une preuve d’amour.', 'Mieux vaut un petit salaire stable qu’un gros salaire risqué.', 'Les vocaux WhatsApp, c’est mieux que les messages.',
-]
+const AFFIRMATIONS = ["L’argent fait le bonheur.", "Le premier rendez-vous, c’est l’homme qui paie.", "On peut être ami avec son ex.", "Il vaut mieux étudier à l’étranger.", "Le mariage avant 25 ans, c’est trop tôt.", "Les réseaux sociaux rendent malheureux.", "On doit tout dire à son partenaire.", "Il faut savoir cuisiner pour se marier.", "La jalousie est une preuve d’amour.", "Mieux vaut un petit salaire stable qu’un gros salaire risqué.", "On peut aimer deux personnes en même temps.", "Le talent compte moins que le travail.", "On ne change jamais vraiment après 30 ans.", "Pardonner, c’est oublier.", "Le bonheur se décide, il ne dépend pas des circonstances.", "Les parents doivent choisir le métier de leurs enfants.", "Une amitié homme-femme sans ambiguïté, c’est possible.", "Il faut tout quitter pour suivre son rêve.", "Réussir à l’étranger, c’est trahir un peu son pays.", "L’école ne prépare pas à la vraie vie.", "La politesse est plus importante que l’honnêteté.", "Les gens ne changent que lorsqu’ils souffrent.", "Être seul est mieux qu’être mal accompagné, toujours.", "La religion et la science ne s’opposent pas.", "On devrait apprendre le wolof à l’école avant le français.", "Le succès sur les réseaux sociaux est un vrai métier.", "Il faut garder ses problèmes de couple pour soi, même avec sa famille.", "Un salaire devrait être public, comme ça tout le monde sait.", "L’intelligence artificielle va créer plus d’emplois qu’elle n’en détruit.", "La première impression est presque toujours la bonne.", "Il faut tester la vie à deux avant le mariage.", "Le Sénégal sera un pays riche dans 20 ans.", "On a le droit de couper les ponts avec un membre de sa famille.", "Les enfants d’aujourd’hui sont trop gâtés.", "On regrette plus ce qu’on n’a pas fait que ce qu’on a fait.", "Un vrai leader doit être craint.", "L’argent change toujours les gens.", "La dot devrait avoir une limite fixée par la loi.", "Mieux vaut un mauvais accord qu’un bon procès.", "On peut être heureux sans jamais se marier.", "Les études longues ne valent plus le coup.", "Partager sa vie sur les réseaux, c’est se mettre en danger.", "La sincérité excuse tout."]
 
-const A_NOTER = [
-  'Ta journée d’aujourd’hui', 'Le thiéboudienne de ta maman', 'Ton niveau en cuisine', 'Ta patience', 'Ton humour',
-  'Les embouteillages à Dakar', 'Ton envie de voyager', 'Ton niveau en danse', 'Ta ponctualité', 'Ton amour pour le foot',
-  'Le dernier film que tu as vu', 'Ton niveau de timidité', 'Ton envie de te marier', 'Ta motivation au travail ou à l’école',
-]
+const A_NOTER = ["Ta journée d’aujourd’hui", "Ton niveau en cuisine", "Ta patience", "Ton humour", "Les embouteillages à Dakar", "Ton envie de voyager", "Ton niveau en danse", "Ta ponctualité", "Ton niveau de timidité", "Ta motivation au travail ou à l’école", "Ta confiance en toi en ce moment", "Ta capacité à pardonner", "Ta jalousie", "Ta discipline avec l’argent", "Ton niveau de stress cette semaine", "Ta satisfaction de ta vie actuelle", "Ton optimisme pour l’avenir du Sénégal", "Ta capacité à dire non", "Ton envie de quitter ton quartier", "Ta relation avec ta famille", "Ton niveau de procrastination", "Ta curiosité", "Ton honnêteté avec toi-même", "Ta peur de l’échec", "Ton besoin d’être seul(e)", "Ta capacité à garder un secret", "Ta rancune", "Ton niveau de romantisme", "Ta dépendance à ton téléphone", "Ton courage pour changer de vie", "Ta fierté", "Ton sens de l’orientation", "Ta capacité à demander de l’aide", "Ton niveau d’ambition", "La qualité de ton sommeil", "Ta foi en l’amour"]
 
-const BRISE_GLACE = [
-  'C’est quoi le meilleur moment de ta semaine ?', 'Si tu gagnais 10 millions demain, tu fais quoi en premier ?',
-  'Le plat que tu pourrais manger tous les jours ?', 'Un rêve que tu n’as jamais dit à personne ?', 'Ta chanson du moment ?',
-  'Le pays que tu veux absolument visiter ?', 'Ce qui te fait rire à coup sûr ?', 'Ton meilleur souvenir d’enfance ?',
-  'Une qualité dont tu es fier(e) ?', 'Si tu pouvais changer une chose au Sénégal ?', 'Le métier de tes rêves ?',
-  'Le dernier truc qui t’a rendu(e) vraiment heureux(se) ?', 'Plutôt fête ou soirée tranquille ? Pourquoi ?',
-  'Une chose que tu veux apprendre cette année ?', 'La personne qui t’inspire le plus ?',
-]
+const BRISE_GLACE = ["C’est quoi le meilleur moment de ta semaine ?", "Si tu gagnais 10 millions demain, tu fais quoi en premier ?", "Un rêve que tu n’as jamais dit à personne ?", "Ton meilleur souvenir d’enfance ?", "Si tu pouvais changer une chose au Sénégal ?", "Le métier de tes rêves ?", "Une chose que tu veux apprendre cette année ?", "La personne qui t’inspire le plus, et pourquoi ?", "Qu’est-ce qui te rend vraiment fier(e) de toi, au fond ?", "Quelle leçon as-tu apprise trop tard ?", "Qu’est-ce que les gens comprennent mal chez toi ?", "Si tu pouvais parler à toi-même il y a 5 ans, tu dirais quoi ?", "Qu’est-ce qui te fait te sentir vraiment vivant(e) ?", "Quelle décision a le plus changé ta vie ?", "De quoi as-tu le plus peur pour ton avenir ?", "Quelle valeur ne négocieras-tu jamais ?", "Qu’est-ce que l’amitié veut dire pour toi ?", "Qu’est-ce qui te manque le plus de ton enfance ?", "Quel moment difficile t’a rendu(e) plus fort(e) ?", "Tu crois au destin ou on construit tout soi-même ?", "Qu’est-ce qui te stresse le plus en ce moment ?", "À quoi ressemble une vie réussie, pour toi ?", "Quelle personne a changé ta façon de voir le monde ?", "Qu’est-ce que tu ferais si tu étais sûr(e) de ne pas échouer ?", "Une habitude que tu veux absolument changer ?", "Qu’est-ce que tu aimerais que les gens disent de toi plus tard ?", "Quel compliment t’a le plus marqué(e) ?", "Qu’est-ce qui te met en colère dans la société ?", "Si tu devais vivre dans une autre ville du Sénégal, laquelle et pourquoi ?", "Qu’est-ce que tes parents t’ont transmis de plus important ?", "Quelle est ta définition de la liberté ?", "Tu es plus cœur ou plus raison quand tu décides ?", "Un livre, un film ou une chanson qui t’a vraiment touché(e) ?", "Qu’est-ce que tu n’oses pas encore faire ?", "Si tu ne pouvais garder que 3 personnes dans ta vie ?", "Quel est ton plus grand défaut, honnêtement ?", "Qu’est-ce qui te donne de l’espoir ces temps-ci ?", "Qu’est-ce que tu aurais aimé qu’on t’apprenne à l’école ?", "Une injustice que tu n’as jamais oubliée ?", "Comment tu te vois dans 10 ans, vraiment ?", "Qu’est-ce que tu fais quand tu te sens seul(e) ?", "Qu’est-ce qui compte le plus : la famille, l’amour ou la carrière ?"]
 
 // [question, [réponses], indice de la bonne réponse]
-const QUIZ = [
-  ['Quelle est la capitale du Sénégal ?', ['Thiès', 'Dakar', 'Saint-Louis'], 1],
-  ['En quelle année le Sénégal est-il devenu indépendant ?', ['1958', '1960', '1965'], 1],
-  ['Qui fut le premier président du Sénégal ?', ['Abdou Diouf', 'Léopold Sédar Senghor', 'Abdoulaye Wade'], 1],
-  ['Quel est le plus long fleuve d’Afrique ?', ['Le Congo', 'Le Niger', 'Le Nil'], 2],
-  ['Quelle est la capitale du Mali ?', ['Bamako', 'Niamey', 'Ouagadougou'], 0],
-  ['Le lac Rose s’appelle aussi…', ['Lac Retba', 'Lac de Guiers', 'Lac Tanma'], 0],
-  ['Quel est le plus haut sommet d’Afrique ?', ['Mont Kenya', 'Kilimandjaro', 'Mont Cameroun'], 1],
-  ['Quel est le pays le plus peuplé d’Afrique ?', ['Égypte', 'Éthiopie', 'Nigeria'], 2],
-  ['Combien de pays compte l’Afrique ?', ['48', '54', '60'], 1],
-  ['Quelle langue est la plus parlée au Sénégal ?', ['Pulaar', 'Wolof', 'Sérère'], 1],
-  ['Quel fleuve sépare le Sénégal et la Mauritanie ?', ['Le fleuve Sénégal', 'La Gambie', 'La Casamance'], 0],
-  ['Quelle est la capitale officielle de la Côte d’Ivoire ?', ['Abidjan', 'Yamoussoukro', 'Bouaké'], 1],
-  ['Quelle île, face à Dakar, est classée au patrimoine mondial ?', ['Île de Ngor', 'Île de Gorée', 'Îles de la Madeleine'], 1],
-  ['Quelle monnaie utilise le Sénégal ?', ['Le franc CFA', 'Le dirham', 'Le naira'], 0],
-  ['Quel pays a gagné la CAN jouée en 2022 ?', ['Égypte', 'Cameroun', 'Sénégal'], 2],
-  ['Quelle est la capitale du Ghana ?', ['Accra', 'Kumasi', 'Lomé'], 0],
-]
+const QUIZ = [["En quelle année le Sénégal est-il devenu indépendant ?", ["1958", "1960", "1965"], 1], ["Qui fut le premier président du Sénégal ?", ["Abdou Diouf", "Léopold Sédar Senghor", "Abdoulaye Wade"], 1], ["Le lac Rose s’appelle aussi…", ["Lac Retba", "Lac de Guiers", "Lac Tanma"], 0], ["Quel est le pays le plus peuplé d’Afrique ?", ["Égypte", "Éthiopie", "Nigeria"], 2], ["Combien de pays compte l’Afrique ?", ["48", "54", "60"], 1], ["Quelle est la capitale officielle de la Côte d’Ivoire ?", ["Abidjan", "Yamoussoukro", "Bouaké"], 1], ["Quel pays a gagné la CAN jouée en 2022 ?", ["Égypte", "Cameroun", "Sénégal"], 2], ["Qui a fondé la confrérie mouride ?", ["El Hadji Malick Sy", "Cheikh Ahmadou Bamba", "Seydina Limamou Laye"], 1], ["Vers quel pays Cheikh Ahmadou Bamba a-t-il été exilé en 1895 ?", ["Le Gabon", "La Mauritanie", "Le Congo"], 0], ["Quelle ville était la capitale de l’AOF avant Dakar ?", ["Rufisque", "Gorée", "Saint-Louis"], 2], ["Quel damel du Cayor a résisté aux Français jusqu’à sa mort en 1886 ?", ["Lat Dior", "Alboury Ndiaye", "El Hadj Omar Tall"], 0], ["Avec quel territoire le Sénégal a-t-il formé la Fédération du Mali (1959-1960) ?", ["La Guinée", "Le Soudan français", "La Mauritanie"], 1], ["Qui fut le premier député africain élu à l’Assemblée nationale française (1914) ?", ["Blaise Diagne", "Lamine Guèye", "Galandou Diouf"], 0], ["Qui a écrit « Une si longue lettre » ?", ["Aminata Sow Fall", "Mariama Bâ", "Ken Bugul"], 1], ["Qui a écrit « L’Aventure ambiguë » ?", ["Cheikh Hamidou Kane", "Ousmane Sembène", "Birago Diop"], 0], ["L’Université de Dakar porte le nom de quel savant ?", ["Cheikh Anta Diop", "Amadou Hampâté Bâ", "Souleymane Bachir Diagne"], 0], ["En quelle année le Monument de la Renaissance africaine a-t-il été inauguré ?", ["2000", "2010", "2015"], 1], ["Combien de régions compte le Sénégal ?", ["11", "14", "16"], 1], ["Quelle ville sénégalaise est surnommée la « Venise africaine » ?", ["Ziguinchor", "Saint-Louis", "Mbour"], 1], ["La pointe des Almadies est le point le plus à l’ouest…", ["du Sénégal seulement", "de l’Afrique continentale", "de l’Afrique de l’Ouest seulement"], 1], ["Où se trouve le siège de la BCEAO ?", ["Abidjan", "Dakar", "Lomé"], 1], ["Combien de pays partagent le franc CFA de l’UEMOA ?", ["6", "8", "14"], 1], ["Que signifie le mot wolof « teranga » ?", ["Le courage", "L’hospitalité", "La patience"], 1], ["Contre quel pays le Sénégal a-t-il gagné le match d’ouverture du Mondial 2002 ?", ["La France", "L’Uruguay", "Le Danemark"], 0], ["Combien de fois Sadio Mané a-t-il été élu Ballon d’or africain ?", ["1 fois", "2 fois", "3 fois"], 1], ["Quel est le plus grand pays d’Afrique par la superficie ?", ["La RD Congo", "Le Soudan", "L’Algérie"], 2], ["Quelle est la capitale du Nigeria ?", ["Lagos", "Abuja", "Kano"], 1], ["Quelle est la capitale de la Tanzanie ?", ["Dar es Salam", "Dodoma", "Arusha"], 1], ["Quelle est la capitale officielle du Bénin ?", ["Cotonou", "Porto-Novo", "Parakou"], 1], ["Quelle est la capitale du Malawi ?", ["Lilongwe", "Blantyre", "Lusaka"], 0], ["Lequel de ces pays ne borde PAS le lac Victoria ?", ["Le Kenya", "L’Ouganda", "Le Rwanda"], 2], ["Quel pays africain n’a jamais été colonisé durablement ?", ["L’Éthiopie", "Le Ghana", "Le Maroc"], 0], ["Qui fut le premier président du Ghana indépendant ?", ["Kwame Nkrumah", "Jerry Rawlings", "John Kufuor"], 0], ["De quel pays Patrice Lumumba fut-il Premier ministre ?", ["Le Congo (actuelle RDC)", "L’Angola", "Le Cameroun"], 0], ["Dans quelle ville l’Organisation de l’unité africaine a-t-elle été créée en 1963 ?", ["Accra", "Addis-Abeba", "Le Caire"], 1], ["Dans quel pays se trouve la ville historique de Tombouctou ?", ["Le Niger", "Le Mali", "La Mauritanie"], 1], ["Quel était le nom colonial du Mali ?", ["Haute-Volta", "Soudan français", "Dahomey"], 1], ["Dans quel pays se trouve le Kilimandjaro ?", ["Le Kenya", "La Tanzanie", "L’Ouganda"], 1], ["Quel pays africain est le 2e plus peuplé, après le Nigeria ?", ["L’Égypte", "L’Éthiopie", "La RD Congo"], 1], ["Quelle est la monnaie du Ghana ?", ["Le cedi", "Le naira", "Le shilling"], 0], ["Quel gisement pétrolier sénégalais est exploité depuis 2024 ?", ["Sangomar", "Yakaar", "Kayar"], 0], ["Quelle planète est la plus proche du Soleil ?", ["Vénus", "Mercure", "Mars"], 1], ["Quel est le symbole chimique de l’or ?", ["Ag", "Au", "Or"], 1], ["Combien d’os compte le squelette d’un adulte ?", ["186", "206", "256"], 1], ["Quel gaz est le plus abondant dans l’air que l’on respire ?", ["L’oxygène", "L’azote", "Le gaz carbonique"], 1], ["Combien de chromosomes possède une cellule humaine normale ?", ["23", "46", "64"], 1], ["Quel est le plus grand organe du corps humain ?", ["Le foie", "La peau", "Les poumons"], 1], ["Quelle est la vitesse approximative de la lumière ?", ["300 000 km/s", "30 000 km/s", "3 000 000 km/s"], 0], ["Lequel de ces nombres est premier ?", ["51", "53", "57"], 1], ["Combien font 2 puissance 10 ?", ["512", "1 000", "1 024"], 2], ["Combien y a-t-il de minutes dans une journée ?", ["1 240", "1 440", "1 640"], 1], ["Quel animal terrestre est le plus rapide ?", ["Le lion", "L’antilope", "Le guépard"], 2], ["Qui a peint La Joconde ?", ["Michel-Ange", "Léonard de Vinci", "Raphaël"], 1], ["Quelle langue compte le plus de locuteurs natifs au monde ?", ["L’anglais", "L’espagnol", "Le mandarin"], 2], ["Quel est l’élément chimique de symbole Fe ?", ["Le fer", "Le fluor", "Le phosphore"], 0], ["Combien de côtés a un hexagone ?", ["5", "6", "8"], 1]]
 
 const COUPS = { pierre: '✊', feuille: '✋', ciseaux: '✌️' }
 const BAT = { pierre: 'ciseaux', feuille: 'pierre', ciseaux: 'feuille' }
 
-const pris = (liste, graine, i) => liste[(graine + i * 7) % liste.length]
 
 // Invitation reçue ou envoyée, affichée dans la discussion
 export function CarteInvitation({ invitation, onAccepter, onRefuser }) {
@@ -171,7 +129,7 @@ export function PartieEnCours({ jeu, envoyer, abonner, onQuitter }) {
   // L'inviteur commence la première partie, puis on alterne.
   const jeCommence = (manche % 2 === 0) === jeu.inviteur
 
-  const props = { jeu, manche, c, coups, choisir, suite, donnees, setDonnees, envoyer, partager, tour, jouerCoup, rejouer, jeCommence }
+  const props = { jeu, manche, c, coups, choisir, suite, donnees, setDonnees, envoyer, partager, tour, jouerCoup, rejouer, jeCommence, terminer: onQuitter }
   const Contenu = {
     preferes: JeuPreferes, accord: JeuAccord, note: JeuNote, brise: JeuBrise, quiz: JeuQuiz,
     pfc: JeuPfc, verites: JeuVerites, nombre: JeuNombre, morpion: JeuMorpion, p4: JeuP4, allumettes: JeuAllumettes,
@@ -192,6 +150,18 @@ export function PartieEnCours({ jeu, envoyer, abonner, onQuitter }) {
 
 const Info = ({ children }) => <div className="mt petit centre" style={{ marginTop: 8 }}>{children}</div>
 const Suite = ({ onClick, children }) => <button className="sec petit-bt" style={{ width: '100%', marginTop: 8 }} onClick={onClick}>{children}</button>
+// Plus de questions : le jeu s'arrête (pas de boucle)
+export function FinQuestions({ total, resume, terminer }) {
+  return (
+    <>
+      <div className="jeu-q grand centre">Vous avez fait le tour 🎉</div>
+      <Info>Les {total} questions de ce jeu sont passées.{resume ? ` ${resume}` : ''}</Info>
+      <Suite onClick={terminer}>Terminer le jeu</Suite>
+    </>
+  )
+}
+export const Progression = ({ manche, total }) => <div className="mt mini centre jeu-prog">Question {Math.min(manche + 1, total)} / {total}</div>
+
 const attente = (c) => (c.moi === undefined ? (c.lui !== undefined ? 'L’autre a répondu. À toi !' : 'Choisis ta réponse.') : 'En attente de sa réponse…')
 
 // ---------- Jeux à choix ----------
@@ -209,11 +179,16 @@ function Choix({ options, c, choisir, colonnes = 2 }) {
   )
 }
 
-function JeuPreferes({ jeu, manche, c, choisir, suite }) {
+// Nombre de manches où les deux ont fait le même choix
+const memes = (coups) => Object.values(coups).filter((x) => x.moi !== undefined && x.moi === x.lui).length
+
+function JeuPreferes({ jeu, manche, c, coups, choisir, suite, terminer }) {
   const q = pris(PREFERES, jeu.graine, manche)
+  if (!q) return <FinQuestions total={PREFERES.length} resume={`Même choix ${memes(coups)} fois.`} terminer={terminer} />
   const fini = c.moi !== undefined && c.lui !== undefined
   return (
     <>
+      <Progression manche={manche} total={PREFERES.length} />
       <div className="jeu-q">Tu préfères…</div>
       <Choix options={q} c={c} choisir={choisir} />
       <Info>{fini ? (c.moi === c.lui ? 'Même choix ! 🤝' : 'Pas le même choix. Explique-toi 😄') : attente(c)}</Info>
@@ -222,11 +197,13 @@ function JeuPreferes({ jeu, manche, c, choisir, suite }) {
   )
 }
 
-function JeuAccord({ jeu, manche, c, choisir, suite }) {
+function JeuAccord({ jeu, manche, c, coups, choisir, suite, terminer }) {
   const q = pris(AFFIRMATIONS, jeu.graine, manche)
+  if (!q) return <FinQuestions total={AFFIRMATIONS.length} resume={`D’accord ${memes(coups)} fois.`} terminer={terminer} />
   const fini = c.moi !== undefined && c.lui !== undefined
   return (
     <>
+      <Progression manche={manche} total={AFFIRMATIONS.length} />
       <div className="jeu-q">« {q} »</div>
       <Choix options={['D’accord', 'Pas d’accord']} c={c} choisir={choisir} />
       <Info>{fini ? (c.moi === c.lui ? 'Vous êtes d’accord 🤝' : 'Désaccord ! Défends ton point de vue 😄') : attente(c)}</Info>
@@ -235,12 +212,14 @@ function JeuAccord({ jeu, manche, c, choisir, suite }) {
   )
 }
 
-function JeuNote({ jeu, manche, c, choisir, suite }) {
+function JeuNote({ jeu, manche, c, choisir, suite, terminer }) {
   const q = pris(A_NOTER, jeu.graine, manche)
+  if (!q) return <FinQuestions total={A_NOTER.length} terminer={terminer} />
   const fini = c.moi !== undefined && c.lui !== undefined
   const ecart = fini ? Math.abs(c.moi - c.lui) : 0
   return (
     <>
+      <Progression manche={manche} total={A_NOTER.length} />
       <div className="jeu-q">Note de 1 à 5 : <b>{q}</b></div>
       <Choix options={['1', '2', '3', '4', '5']} c={c} choisir={choisir} colonnes={5} />
       <Info>{fini ? `Toi ${c.moi + 1} · L’autre ${c.lui + 1}${ecart === 0 ? ' — pareil !' : ecart >= 3 ? ' — gros écart, explique-toi 😄' : ''}` : attente(c)}</Info>
@@ -249,42 +228,57 @@ function JeuNote({ jeu, manche, c, choisir, suite }) {
   )
 }
 
-function JeuBrise({ jeu, manche, suite }) {
+function JeuBrise({ jeu, manche, suite, terminer }) {
+  const q = pris(BRISE_GLACE, jeu.graine, manche)
+  if (!q) return <FinQuestions total={BRISE_GLACE.length} terminer={terminer} />
   return (
     <>
-      <div className="jeu-q grand">{pris(BRISE_GLACE, jeu.graine, manche)}</div>
+      <Progression manche={manche} total={BRISE_GLACE.length} />
+      <div className="jeu-q grand">{q}</div>
       <Info>Répondez tous les deux dans la discussion.</Info>
       <Suite onClick={suite}>Autre question</Suite>
     </>
   )
 }
 
-function JeuQuiz({ jeu, manche, c, coups, choisir, suite }) {
-  const [q, rep, bonne] = pris(QUIZ, jeu.graine, manche)
-  const fini = c.moi !== undefined && c.lui !== undefined
+// Question du quiz n° m, avec les réponses dans un ordre mélangé (le même des deux côtés)
+function questionQuiz(graine, m) {
+  const q = pris(QUIZ, graine, m)
+  if (!q) return null
+  const ordre = melanger([0, 1, 2], graine * 31 + m * 7 + 1)
+  return { texte: q[0], reponses: ordre.map((i) => q[1][i]), bonne: ordre.indexOf(q[2]) }
+}
+
+function JeuQuiz({ jeu, manche, c, coups, choisir, suite, terminer }) {
   let moi = 0
   let lui = 0
   Object.entries(coups).forEach(([m, x]) => {
-    const b = pris(QUIZ, jeu.graine, Number(m))[2]
-    if (x.moi !== undefined && x.lui !== undefined) {
-      if (x.moi === b) moi += 1
-      if (x.lui === b) lui += 1
+    const qq = questionQuiz(jeu.graine, Number(m))
+    if (qq && x.moi !== undefined && x.lui !== undefined) {
+      if (x.moi === qq.bonne) moi += 1
+      if (x.lui === qq.bonne) lui += 1
     }
   })
+  const q = questionQuiz(jeu.graine, manche)
+  if (!q) {
+    const res = moi === lui ? 'Égalité parfaite 🤝' : moi > lui ? 'Tu as gagné 🏆' : 'L’autre a gagné 👏'
+    return <FinQuestions total={QUIZ.length} resume={`Score final : toi ${moi} – ${lui} l’autre. ${res}`} terminer={terminer} />
+  }
+  const fini = c.moi !== undefined && c.lui !== undefined
   return (
     <>
-      <div className="mt petit centre">Toi {moi} – {lui} L’autre</div>
-      <div className="jeu-q">{q}</div>
+      <div className="mt petit centre">Toi {moi} – {lui} L’autre · <span className="mt">{manche + 1}/{QUIZ.length}</span></div>
+      <div className="jeu-q">{q.texte}</div>
       <div className="jeu-choix" style={{ gridTemplateColumns: '1fr' }}>
-        {rep.map((r, i) => (
-          <button key={i} className={`jeu-bt ligne-bt ${c.moi === i ? 'on' : ''} ${fini && i === bonne ? 'bon' : ''}`} disabled={c.moi !== undefined} onClick={() => choisir(i)}>
+        {q.reponses.map((r, i) => (
+          <button key={i} className={`jeu-bt ligne-bt ${c.moi === i ? 'on' : ''} ${fini && i === q.bonne ? 'bon' : ''}`} disabled={c.moi !== undefined} onClick={() => choisir(i)}>
             {r}
             {fini && c.lui === i && <span className="jeu-lui">son choix</span>}
           </button>
         ))}
       </div>
-      <Info>{fini ? (c.moi === bonne ? 'Bonne réponse ✓' : `Raté, c’était « ${rep[bonne]} »`) : attente(c)}</Info>
-      {fini && <Suite onClick={suite}>Question suivante</Suite>}
+      <Info>{fini ? (c.moi === q.bonne ? 'Bonne réponse ✓' : `Raté, c’était « ${q.reponses[q.bonne]} »`) : attente(c)}</Info>
+      {fini && <Suite onClick={suite}>{manche + 1 < QUIZ.length ? 'Question suivante' : 'Voir le résultat'}</Suite>}
     </>
   )
 }

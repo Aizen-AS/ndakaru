@@ -8,43 +8,19 @@ import { analyser } from '../lib/filtre.js'
 
 const Info = ({ children }) => <div className="mt petit centre" style={{ marginTop: 8 }}>{children}</div>
 const Suite = ({ onClick, children }) => <button className="sec petit-bt" style={{ width: '100%', marginTop: 8 }} onClick={onClick}>{children}</button>
-const pris = (liste, graine, i) => liste[(graine + i * 7) % liste.length]
-
-// Générateur pseudo-aléatoire déterministe (mêmes tirages des deux côtés)
-function rng(graine) {
-  let a = graine >>> 0
-  return () => {
-    a |= 0
-    a = (a + 0x6d2b79f5) | 0
-    let t = Math.imul(a ^ (a >>> 15), 1 | a)
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
-}
-function melanger(liste, graine) {
-  const r = rng(graine)
-  const l = [...liste]
-  for (let i = l.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(r() * (i + 1))
-    ;[l[i], l[j]] = [l[j], l[i]]
-  }
-  return l
-}
+import { pris, melanger, rng } from './jeuxOutils.js'
+import { FinQuestions, Progression } from './Jeux.jsx'
 
 // ---------- Je n'ai jamais… ----------
-const JAMAIS = [
-  'Je n’ai jamais pris l’avion.', 'Je n’ai jamais menti pour éviter un rendez-vous.', 'Je n’ai jamais dormi en classe ou au travail.',
-  'Je n’ai jamais mangé un thiéb entier tout seul.', 'Je n’ai jamais envoyé un message à la mauvaise personne.', 'Je n’ai jamais été à Saint-Louis.',
-  'Je n’ai jamais fait semblant d’être malade.', 'Je n’ai jamais pleuré devant un film.', 'Je n’ai jamais fait la grasse matinée jusqu’à midi.',
-  'Je n’ai jamais oublié l’anniversaire d’un proche.', 'Je n’ai jamais dansé dans un sabar.', 'Je n’ai jamais regardé une série en une nuit.',
-  'Je n’ai jamais raté un car rapide en courant derrière.', 'Je n’ai jamais parlé tout seul dans la rue.', 'Je n’ai jamais eu un fou rire à un moment sérieux.',
-]
+const JAMAIS = ["Je n’ai jamais pris l’avion.", "Je n’ai jamais menti pour éviter un rendez-vous.", "Je n’ai jamais dormi en classe ou au travail.", "Je n’ai jamais envoyé un message à la mauvaise personne.", "Je n’ai jamais fait semblant d’être malade.", "Je n’ai jamais pleuré devant un film.", "Je n’ai jamais oublié l’anniversaire d’un proche.", "Je n’ai jamais regardé une série en une nuit.", "Je n’ai jamais eu un fou rire à un moment sérieux.", "Je n’ai jamais été amoureux(se) de quelqu’un qui ne le savait pas.", "Je n’ai jamais regretté un message juste après l’avoir envoyé.", "Je n’ai jamais menti sur mon âge.", "Je n’ai jamais quitté un groupe WhatsApp en douce.", "Je n’ai jamais stalké un ex sur les réseaux.", "Je n’ai jamais fait un mensonge qui a mal tourné.", "Je n’ai jamais eu peur de décevoir mes parents au point de leur cacher quelque chose.", "Je n’ai jamais changé d’avis sur quelque chose d’important.", "Je n’ai jamais pleuré au travail ou à l’école.", "Je n’ai jamais dit « je t’aime » sans le penser.", "Je n’ai jamais coupé les ponts avec un ami proche.", "Je n’ai jamais dépensé tout mon argent en une journée.", "Je n’ai jamais fait quelque chose d’illégal (même petit).", "Je n’ai jamais eu une conversation qui a changé ma vie.", "Je n’ai jamais demandé pardon alors que j’avais raison.", "Je n’ai jamais été jaloux(se) d’un(e) ami(e).", "Je n’ai jamais fait semblant d’aimer un cadeau.", "Je n’ai jamais été le dernier à apprendre une nouvelle importante.", "Je n’ai jamais eu un coup de foudre.", "Je n’ai jamais caché une relation à ma famille.", "Je n’ai jamais pensé à tout quitter pour partir loin.", "Je n’ai jamais parlé à un inconnu pendant des heures.", "Je n’ai jamais lu un livre en entier en une journée.", "Je n’ai jamais été trahi(e) par quelqu’un de proche.", "Je n’ai jamais fait le premier pas.", "Je n’ai jamais dormi dehors.", "Je n’ai jamais eu honte de quelque chose que j’ai posté.", "Je n’ai jamais menti dans un CV ou un dossier.", "Je n’ai jamais assisté à un grand Magal ou Gamou."]
 
-export function JeuJamais({ jeu, manche, c, choisir, suite }) {
+export function JeuJamais({ jeu, manche, c, choisir, suite, terminer }) {
   const q = pris(JAMAIS, jeu.graine, manche)
+  if (!q) return <FinQuestions total={JAMAIS.length} terminer={terminer} />
   const fini = c.moi !== undefined && c.lui !== undefined
   return (
     <>
+      <Progression manche={manche} total={JAMAIS.length} />
       <div className="jeu-q">« {q} »</div>
       <div className="jeu-choix">
         {['Déjà fait 🙋', 'Jamais 🙅'].map((opt, i) => (
@@ -61,18 +37,16 @@ export function JeuJamais({ jeu, manche, c, choisir, suite }) {
 }
 
 // ---------- Vérité ----------
-const VERITES = [
-  'Ta plus grosse honte au lycée ?', 'Le dernier mensonge que tu as dit ?', 'Une habitude bizarre que personne ne connaît ?',
-  'Ton plus gros regret ?', 'La chose la plus folle que tu as faite pour quelqu’un ?', 'Ce que tu changerais chez toi si tu pouvais ?',
-  'Ta plus grande peur ?', 'Ton crush le plus improbable ?', 'Le dernier truc qui t’a fait pleurer ?', 'Un secret que ta famille ne connaît pas ?',
-  'La pire excuse que tu as inventée ?', 'Ce dont tu es le plus fier(e) cette année ?', 'Le message que tu n’oses pas envoyer ?',
-]
+const VERITES = ["Le dernier mensonge que tu as dit ?", "Une habitude bizarre que personne ne connaît ?", "Ton plus gros regret ?", "La chose la plus folle que tu as faite pour quelqu’un ?", "Ce que tu changerais chez toi si tu pouvais ?", "Ta plus grande peur ?", "Le dernier truc qui t’a fait pleurer ?", "La pire excuse que tu as inventée ?", "Le message que tu n’oses pas envoyer ?", "Qu’est-ce que tu caches le mieux aux gens ?", "Quelle relation passée t’a le plus marqué(e), et pourquoi ?", "Qu’est-ce que tu ne pardonnes pas facilement ?", "Quand as-tu été le plus déçu(e) de toi-même ?", "Quel jugement as-tu porté sur quelqu’un et regretté ensuite ?", "Qu’est-ce qui te rend jaloux(se), honnêtement ?", "De quoi as-tu le plus honte dans ton passé ?", "Quel rêve as-tu abandonné, et pourquoi ?", "Qu’est-ce que tu n’as jamais dit à tes parents ?", "Quel est le plus gros risque que tu as pris ?", "Qu’est-ce qui te fait douter de toi ?", "Quelle partie de ta vie tu montres le moins sur les réseaux ?", "As-tu déjà trahi la confiance de quelqu’un ? Raconte.", "Qu’est-ce que tu ferais différemment si personne ne te jugeait ?", "Quel est ton plus grand complexe ?", "Quelle est la décision dont tu doutes encore aujourd’hui ?", "Qu’est-ce qui te blesse le plus facilement ?", "Quel conseil n’as-tu pas suivi et tu le regrettes ?", "Qu’attends-tu vraiment d’une relation amoureuse ?", "Quel est le pire moment de ta vie que tu acceptes de partager ?", "Qui t’a le plus aidé(e) sans le savoir ?", "Quelle croyance as-tu changée en grandissant ?", "Qu’est-ce que tu fais pour te faire pardonner ?", "Quelle est la chose la plus courageuse que tu aies faite ?", "Qu’est-ce que tu aimerais entendre de quelqu’un, sans oser le demander ?", "Quand t’es-tu senti(e) vraiment incompris(e) ?"]
 
-export function JeuVerite({ jeu, manche, suite, jeCommence }) {
+export function JeuVerite({ jeu, manche, suite, jeCommence, terminer }) {
+  const q = pris(VERITES, jeu.graine, manche)
+  if (!q) return <FinQuestions total={VERITES.length} terminer={terminer} />
   return (
     <>
+      <Progression manche={manche} total={VERITES.length} />
       <div className="mt petit centre">{jeCommence ? 'À toi de répondre 🫣' : 'À l’autre de répondre 👀'}</div>
-      <div className="jeu-q grand">{pris(VERITES, jeu.graine, manche)}</div>
+      <div className="jeu-q grand">{q}</div>
       <Info>Répondez dans la discussion. On a le droit de passer.</Info>
       <Suite onClick={suite}>{jeCommence ? 'Question suivante (à l’autre)' : 'Question suivante (à moi)'}</Suite>
     </>
@@ -80,19 +54,17 @@ export function JeuVerite({ jeu, manche, suite, jeCommence }) {
 }
 
 // ---------- Complète la phrase ----------
-const DEBUTS = [
-  'Le meilleur moment de ma journée, c’est…', 'Je ne pourrais jamais vivre sans…', 'Ce qui m’énerve le plus chez les gens, c’est…',
-  'Si j’étais président(e), je…', 'Mon plat de rêve, c’est…', 'Le week-end parfait, c’est…', 'Je suis fan de… mais je ne le dis à personne.',
-  'Dans 10 ans, je serai…', 'Ma chanson pour danser, c’est…', 'Le meilleur conseil qu’on m’a donné : …',
-]
+const DEBUTS = ["Le meilleur moment de ma journée, c’est…", "Je ne pourrais jamais vivre sans…", "Ce qui m’énerve le plus chez les gens, c’est…", "Si j’étais président(e), je…", "Le week-end parfait, c’est…", "Dans 10 ans, je serai…", "Le meilleur conseil qu’on m’a donné : …", "Je me sens vraiment moi-même quand…", "La chose que je regrette de ne pas avoir dite, c’est…", "Ce que j’aimerais qu’on comprenne de moi, c’est…", "Le plus grand mensonge qu’on raconte aux jeunes, c’est…", "J’ai changé d’avis sur… le jour où…", "Pour moi, réussir sa vie, c’est…", "Ce que l’argent ne pourra jamais acheter, c’est…", "Je perds patience quand…", "La qualité que je cherche chez un(e) ami(e), c’est…", "Mon plus grand combat en ce moment, c’est…", "Si je pouvais effacer une seule chose de ma vie, ce serait…", "Le Sénégal serait parfait si…", "Ce qui me fait peur dans l’avenir, c’est…", "Le jour où j’ai été le plus fier / la plus fière de moi, c’est…", "L’amour, pour moi, c’est…", "J’aimerais avoir le courage de…", "Ce que mes parents ont fait de mieux pour moi, c’est…", "On me dit souvent que je suis… mais en vrai…", "Si je devais écrire un livre, il parlerait de…", "La chose qui me calme toujours, c’est…", "Ce que je ne ferai jamais, même pour beaucoup d’argent, c’est…", "Le défaut que je pardonne le plus facilement, c’est…", "Une chose que je veux transmettre à mes enfants : …"]
 
-export function JeuComplete({ jeu, manche, donnees, partager, suite }) {
+export function JeuComplete({ jeu, manche, donnees, partager, suite, terminer }) {
   const d = donnees[manche] || {}
   const [txt, setTxt] = useState('')
   const debut = pris(DEBUTS, jeu.graine, manche)
+  if (!debut) return <FinQuestions total={DEBUTS.length} terminer={terminer} />
   const fini = d.moi_x !== undefined && d.lui_x !== undefined
   return (
     <>
+      <Progression manche={manche} total={DEBUTS.length} />
       <div className="jeu-q">{debut}</div>
       {d.moi_x === undefined ? (
         <div className="ligne">
@@ -235,6 +207,11 @@ const DRAPEAUX = [
   { pays: 'Gabon', h: ['#009E60', '#FCD116', '#3A75C4'] },
   { pays: 'Sierra Leone', h: ['#1EB53A', '#FFFFFF', '#0072C6'] },
   { pays: 'Ghana', h: ['#CE1126', '#FCD116', '#006B3F'], etoile: '#000000' },
+  { pays: 'Burkina Faso', h: ['#EF2B2D', '#009E49'], etoile: '#FCD116' },
+  { pays: 'Gambie', h: [['#CE1126', 6], ['#FFFFFF', 1], ['#0C1C8C', 4], ['#FFFFFF', 1], ['#3A7728', 6]] },
+  { pays: 'Somalie', h: ['#4189DD'], etoile: '#FFFFFF' },
+  { pays: 'Maroc', h: ['#C1272D'], etoile: '#006233' },
+  { pays: 'Égypte', h: ['#CE1126', '#FFFFFF', '#000000'] },
   { pays: 'Bénin', special: 'benin' },
   { pays: 'Madagascar', special: 'madagascar' },
 ]
@@ -259,16 +236,17 @@ function Drapeau({ d }) {
   const bandes = d.v || d.h
   return (
     <div className="drapeau" style={{ display: 'flex', flexDirection: d.v ? 'row' : 'column', position: 'relative' }}>
-      {bandes.map((c, i) => <div key={i} style={{ flex: 1, background: c }} />)}
+      {bandes.map((c, i) => <div key={i} style={Array.isArray(c) ? { flex: c[1], background: c[0] } : { flex: 1, background: c }} />)}
       {d.etoile && <span className="etoile" style={{ color: d.etoile }}>★</span>}
     </div>
   )
 }
 
-export function JeuDrapeaux({ jeu, manche, c, coups, choisir, suite }) {
+export function JeuDrapeaux({ jeu, manche, c, coups, choisir, suite, terminer }) {
   const question = (m) => {
     const ordre = melanger(DRAPEAUX.map((_, i) => i), jeu.graine * 13 + 5)
-    const bon = ordre[m % ordre.length]
+    if (m >= ordre.length) return { bon: undefined, options: [] }
+    const bon = ordre[m]
     const autres = melanger(DRAPEAUX.map((_, i) => i).filter((i) => i !== bon), jeu.graine * 17 + m).slice(0, 2)
     const options = melanger([bon, ...autres], jeu.graine + m * 3)
     return { bon, options }
@@ -283,9 +261,13 @@ export function JeuDrapeaux({ jeu, manche, c, coups, choisir, suite }) {
     if (x.moi === b) sm += 1
     if (x.lui === b) sl += 1
   })
+  if (bon === undefined) {
+    const res = sm === sl ? 'Égalité 🤝' : sm > sl ? 'Tu as gagné 🏆' : 'L’autre a gagné 👏'
+    return <FinQuestions total={DRAPEAUX.length} resume={`Score final : toi ${sm} – ${sl} l’autre. ${res}`} terminer={terminer} />
+  }
   return (
     <>
-      <div className="mt petit centre">Toi {sm} – {sl} L’autre</div>
+      <div className="mt petit centre">Toi {sm} – {sl} L’autre · <span className="mt">{manche + 1}/{DRAPEAUX.length}</span></div>
       <Drapeau d={DRAPEAUX[bon]} />
       <div className="jeu-choix" style={{ gridTemplateColumns: '1fr', marginTop: 10 }}>
         {options.map((i) => (
