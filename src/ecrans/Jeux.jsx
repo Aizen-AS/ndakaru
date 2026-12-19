@@ -29,6 +29,14 @@ export const JEUX = {
   benn: { nom: 'Benn 🃏', detail: 'Jeu de cartes : même couleur ou même symbole, +2, +4, joker. Vide ta main le premier.', cat: 'plateau' },
 }
 
+// Numéro fixe de chaque jeu pour les statistiques (ne jamais réordonner : ajouter les nouveaux à la fin)
+export const NUMERO_JEU = [
+  'preferes', 'accord', 'note', 'brise', 'verites', 'jamais', 'verite', 'complete',
+  'quiz', 'nombre', 'pfc', 'calcul', 'reflexes', 'drapeaux',
+  'morpion', 'p4', 'allumettes', 'geant', 'carres', 'memoire', 'benn',
+]
+export const numeroJeu = (type) => NUMERO_JEU.indexOf(type) + 1
+
 export const CATEGORIES = [
   ['parler', 'Pour parler'],
   ['defi', 'Défis'],

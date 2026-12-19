@@ -4,7 +4,7 @@ import { analyser } from '../lib/filtre.js'
 import PanneauSignaler from './Signaler.jsx'
 import { alerteMessage } from '../lib/appareil.js'
 import Panneau from '../Panneau.jsx'
-import { JEUX, CATEGORIES, CarteInvitation, PartieEnCours } from './Jeux.jsx'
+import { JEUX, CATEGORIES, CarteInvitation, PartieEnCours, numeroJeu } from './Jeux.jsx'
 import { PanneauContact, FicheContact } from './Contact.jsx'
 import { sauverEnCours, finirEnCours, RETOUR_AUTO_MS } from '../lib/reprise.js'
 
@@ -303,6 +303,7 @@ export default function Discussion({ prefs, salon, restaurer, onFin, onSuivant, 
     if (jeuRef.current) return
     const inv = { id: Math.random().toString(36).slice(2, 10), jeu: type, graine: Math.floor(Math.random() * 1000), de: 'moi', etat: 'attente' }
     mesInvitations.current[inv.id] = inv
+    api.compter('jeu_invite', numeroJeu(type))
     ajouter({ de: 'sys', invitation: inv })
     envoyerEvt('jeu', { t: 'invite', id: inv.id, jeu: inv.jeu, graine: inv.graine })
   }
@@ -310,8 +311,9 @@ export default function Discussion({ prefs, salon, restaurer, onFin, onSuivant, 
   function repondreJeu(inv, oui) {
     majInvitation(inv.id, oui ? 'acceptee' : 'refusee')
     envoyerEvt('jeu', { t: oui ? 'accepte' : 'refuse', id: inv.id })
+    if (!oui) api.compter('jeu_refus', numeroJeu(inv.jeu))
     if (oui) {
-      api.compter('jeu')
+      api.compter('jeu', numeroJeu(inv.jeu))
       const j = { id: inv.id, type: inv.jeu, graine: inv.graine, inviteur: false }
       jeuRef.current = j
       setJeu(j)

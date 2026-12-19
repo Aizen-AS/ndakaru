@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/api.js'
+import { JEUX, CATEGORIES, NUMERO_JEU } from './Jeux.jsx'
 
 // Dakar est à UTC+0 : les dates ISO correspondent à l'heure locale.
 const jourIso = (d) => d.toISOString().slice(0, 10)
@@ -219,6 +220,10 @@ function Periode() {
     ['Contacts demandés', total('contact_demande')],
     ['Contacts envoyés', total('contact_envoye')],
     ['Parties de jeux', total('jeu')],
+    ['Reprises demandées', total('reprise_demande')],
+    ['Reprises acceptées', total('reprise_acceptee')],
+    ['Zaps (Suivant < 20 s)', total('zap')],
+    ['Mis en fin de file', total('penalite')],
   ]
 
   return (
@@ -326,6 +331,8 @@ function Periode() {
               </tbody>
             </table>
           </div>
+          <StatsJeux lignes={lignes} />
+
           <p className="mt petit">
             Heures de Dakar. Le détail par heure existe depuis le 18 décembre 2026 ; avant cette date, seules les données par jour sont disponibles.
             Visiteurs par heure = premières visites du jour faites pendant cette heure. Hommes / femmes = personnes entrées en discussion (compté depuis le 19 décembre 2026 à 2h). Aucune donnée personnelle.
@@ -337,3 +344,70 @@ function Periode() {
 }
 
 const libelleJour = (iso) => new Date(iso + 'T00:00:00Z').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', timeZone: 'UTC' })
+
+// ---------- Statistiques des jeux (mêmes filtres de période) ----------
+function StatsJeux({ lignes }) {
+  const [cat, setCat] = useState('tous')
+  const somme = (type) => lignes.reduce((a, l) => a + (l.stats?.[type]?.n || 0), 0)
+  const jeux = NUMERO_JEU.map((id, i) => ({
+    id,
+    nom: JEUX[id]?.nom || id,
+    cat: JEUX[id]?.cat,
+    lancees: somme(`jeu:${i + 1}`),
+    invites: somme(`jeu_invite:${i + 1}`),
+    refus: somme(`jeu_refus:${i + 1}`),
+  }))
+    .filter((j) => cat === 'tous' || j.cat === cat)
+    .sort((a, b) => b.lancees - a.lancees || b.invites - a.invites)
+  const tLancees = jeux.reduce((a, j) => a + j.lancees, 0)
+  const tInvites = jeux.reduce((a, j) => a + j.invites, 0)
+  const tRefus = jeux.reduce((a, j) => a + j.refus, 0)
+  const max = Math.max(1, ...jeux.map((j) => j.lancees))
+  const plusRefuse = [...jeux].filter((j) => j.invites >= 3).sort((a, b) => b.refus / b.invites - a.refus / a.invites)[0]
+  const pct = (a, b) => (b ? `${Math.round((a / b) * 100)} %` : '–')
+
+  return (
+    <>
+      <div className="lab tb-direct">
+        JEUX
+        <div className="puces jeux-cat" style={{ marginLeft: 'auto' }}>
+          {[['tous', 'Tous'], ...CATEGORIES].map(([k, l]) => (
+            <button key={k} className={`puce${cat === k ? ' on' : ''}`} onClick={() => setCat(k)}>{l}</button>
+          ))}
+        </div>
+      </div>
+      <div className="stats-cartes">
+        <div className="carte"><div className="mt petit">Parties lancées</div><div className="stat-chiffre">{tLancees}</div></div>
+        <div className="carte"><div className="mt petit">Invitations envoyées</div><div className="stat-chiffre">{tInvites}</div></div>
+        <div className="carte"><div className="mt petit">Taux d’acceptation</div><div className="stat-chiffre">{pct(tLancees, tInvites)}</div></div>
+        <div className="carte"><div className="mt petit">Refus</div><div className="stat-chiffre">{tRefus}</div></div>
+        <div className="carte"><div className="mt petit">Jeu préféré</div><div className="stat-chiffre petit-chiffre">{tLancees ? jeux[0].nom : '–'}</div></div>
+        <div className="carte"><div className="mt petit">Le plus refusé</div><div className="stat-chiffre petit-chiffre">{plusRefuse ? plusRefuse.nom : '–'}</div></div>
+      </div>
+      <div className="carte" style={{ overflowX: 'auto' }}>
+        {tLancees + tInvites === 0 ? (
+          <p className="mt">Aucune partie sur cette période.</p>
+        ) : (
+          <table className="stats-table jeux-table">
+            <thead>
+              <tr><th>Jeu</th><th>Parties</th><th></th><th>Invitations</th><th>Acceptées</th><th>Refus</th></tr>
+            </thead>
+            <tbody>
+              {jeux.map((j) => (
+                <tr key={j.id}>
+                  <td>{j.nom}</td>
+                  <td><b>{j.lancees}</b></td>
+                  <td className="jeu-barre-cel"><div className="jeu-barre" style={{ width: `${(j.lancees / max) * 100}%` }} /></td>
+                  <td>{j.invites}</td>
+                  <td>{pct(j.lancees, j.invites)}</td>
+                  <td>{j.refus}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+      <p className="mt petit">Le détail par jeu est compté depuis le 19 décembre 2026 à 16h30. « Parties » = invitations acceptées.</p>
+    </>
+  )
+}
