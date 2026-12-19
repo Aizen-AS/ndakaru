@@ -1,0 +1,5 @@
+-- Appliquée le 19/12/2026 (étape 1 du plan d'optimisation) :
+-- opti_presence_et_anciens_pings : ping/ping2 -> ping3 ; presence nettoyée toutes les 5 min (> 30 min) ; historique pg_cron 3 jours
+-- opti_cache_en_ligne_et_mod_direct : table en_ligne_cache (unlogged) recalculée toutes les 10 s ; en_ligne() et mod_direct() lisent le cache ; index salons(debut)
+-- opti_stats_tampon : _stat écrit dans stats_tampon (unlogged), regroupé chaque minute dans stats_jour / stats_heure
+-- + reindex concurrently salons
