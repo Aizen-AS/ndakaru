@@ -43,6 +43,9 @@ Deno.serve(async (req) => {
   })
   const { error } = await admin.rpc('_marquer_humain', { p_token: jeton })
   if (error) return repondre({ ok: false, erreur: 'base indisponible' }, 500)
-  await admin.rpc('compter', { p_token: jeton, p_type: 'robot_ok', p_valeur: 0 })
+  // Statistique en arrière-plan : on ne fait pas attendre la personne
+  const stat = admin.rpc('compter', { p_token: jeton, p_type: 'robot_ok', p_valeur: 0 }).then(() => {}, () => {})
+  // @ts-ignore EdgeRuntime existe sur Supabase
+  if (typeof EdgeRuntime !== 'undefined') EdgeRuntime.waitUntil(stat)
   return repondre({ ok: true })
 })
