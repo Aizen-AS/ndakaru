@@ -12,8 +12,11 @@ export default function useReprises({ actif, onAcceptee }) {
   const rappel = useRef(onAcceptee)
   rappel.current = onAcceptee
 
+  const enCours = useRef(false)
   const lire = useCallback(async () => {
     setDerniere(lireDerniere())
+    if (enCours.current || document.hidden) return
+    enCours.current = true
     try {
       const r = await api.mesReprises()
       setRecues(r?.recues || [])
@@ -30,6 +33,8 @@ export default function useReprises({ actif, onAcceptee }) {
       }
     } catch {
       /* hors ligne : on réessaiera */
+    } finally {
+      enCours.current = false
     }
   }, [])
 
@@ -37,7 +42,7 @@ export default function useReprises({ actif, onAcceptee }) {
   useEffect(() => {
     if (!actif) return
     lire()
-    const t = setInterval(lire, enAttente ? 4000 : 12000)
+    const t = setInterval(lire, enAttente ? 5000 : 25000)
     return () => clearInterval(t)
   }, [actif, enAttente, lire])
 

@@ -222,7 +222,7 @@ export default function Discussion({ prefs, salon, restaurer, onFin, onSuivant, 
       }
     }, restaurer ? 45000 : 20000)
 
-    const ping = setInterval(() => api.ping(prefs.zone, 'discussion', salon.salon, prefs.genre), 30000)
+    const ping = setInterval(() => api.ping(prefs.zone, 'discussion', salon.salon, prefs.genre), 40000)
     api.ping(prefs.zone, 'discussion', salon.salon, prefs.genre)
 
     // Page fermée ou actualisée : on prévient l'autre qu'on revient peut-être (pas « quitte »)

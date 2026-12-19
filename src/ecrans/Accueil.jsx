@@ -16,10 +16,12 @@ export function EnTete({ theme, setTheme, zone, reprises, onRejoindre }) {
   const [reglages, setReglages] = useState(false)
   useEffect(() => {
     let actif = true
-    const lireNb = () =>
+    const lireNb = () => {
+      if (document.hidden) return
       api.enLigne(zone).then((r) => actif && setNb(r)).catch(() => {})
+    }
     lireNb()
-    const t = setInterval(lireNb, 30000)
+    const t = setInterval(lireNb, 60000)
     return () => {
       actif = false
       clearInterval(t)

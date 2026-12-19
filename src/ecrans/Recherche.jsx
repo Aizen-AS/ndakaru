@@ -29,25 +29,45 @@ export default function Recherche({ prefs, theme, setTheme, onTrouve, onAnnuler,
     fini.current = false
     debutPortee.current = Date.now()
     let poll
+    let arret = false
+    // Interrogation l'une après l'autre (jamais deux requêtes en même temps), plus espacée si le serveur est lent
+    let delai = 2500
+    const suivant = () => {
+      if (arret || fini.current) return
+      poll = setTimeout(() => {
+        if (document.hidden) return suivant()
+        const t0 = Date.now()
+        api
+          .etat()
+          .then((r) => {
+            delai = Date.now() - t0 > 3000 ? Math.min(delai * 1.5, 8000) : 2500
+            traiter(r)
+          })
+          .catch(() => {
+            delai = Math.min(delai * 2, 10000)
+          })
+          .finally(suivant)
+      }, delai + Math.random() * 500)
+    }
     const traiter = (r) => {
       if (fini.current || !r) return
       if (r.statut === 'trouve') {
         fini.current = true
-        clearInterval(poll)
+        clearTimeout(poll)
         alerteTrouve()
         onTrouve(r)
       } else if (r.statut === 'robot') {
         fini.current = true
-        clearInterval(poll)
+        clearTimeout(poll)
         oublierVerification()
         onRobot()
       } else if (r.statut === 'exclu') {
         fini.current = true
-        clearInterval(poll)
+        clearTimeout(poll)
         onExclu(r.jusqu_a)
       } else if (r.statut === 'limite') {
         fini.current = true
-        clearInterval(poll)
+        clearTimeout(poll)
         setErreur('Tu as lancé beaucoup de discussions en peu de temps. Réessaie dans un moment.')
       } else if (r.statut === 'aucun') {
         api.rejoindre(prefsEffectives, elargi).then(traiter).catch(() => {})
@@ -57,14 +77,13 @@ export default function Recherche({ prefs, theme, setTheme, onTrouve, onAnnuler,
       .rejoindre(prefsEffectives, elargi)
       .then((r) => {
         traiter(r)
-        if (!fini.current) {
-          poll = setInterval(() => {
-            api.etat().then(traiter).catch(() => {})
-          }, 1500)
-        }
+        if (!fini.current) suivant()
       })
       .catch(() => setErreur('Connexion impossible. Vérifie ton réseau puis réessaie.'))
-    return () => clearInterval(poll)
+    return () => {
+      arret = true
+      clearTimeout(poll)
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [elargi, relache])
 
@@ -103,7 +122,7 @@ export default function Recherche({ prefs, theme, setTheme, onTrouve, onAnnuler,
         })
         .catch(() => {})
     lire()
-    const t = setInterval(lire, 15000)
+    const t = setInterval(() => { if (!document.hidden) lire() }, 30000)
     return () => {
       actif = false
       clearInterval(t)

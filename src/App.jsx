@@ -50,7 +50,7 @@ export default function App() {
     const etat = vue.nom === 'recherche' ? 'recherche' : 'site'
     const signaler = () => { if (!document.hidden) api.ping(ZONE_UNIQUE, etat, null, etat === 'recherche' ? prefs.genre : null) }
     signaler()
-    const t = setInterval(signaler, 30000)
+    const t = setInterval(signaler, 45000)
     return () => clearInterval(t)
   }, [vue.nom, prefs.genre])
 
