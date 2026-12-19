@@ -16,6 +16,7 @@ export default function Recherche({ prefs, theme, setTheme, onTrouve, onAnnuler,
   const [relache, setRelache] = useState(false) // a accepté l'autre genre
   const [proposition, setProposition] = useState(false) // question affichée
   const [patiente, setPatiente] = useState(false) // a choisi de patienter
+  const [nbVoulu, setNbVoulu] = useState(null) // nombre de personnes du genre voulu en ligne (toutes occupées)
   const debutRecherche = useRef(Date.now())
   const voulu = prefs.cherche
   const autre = voulu === 'femme' ? 'homme' : 'femme'
@@ -86,6 +87,39 @@ export default function Recherche({ prefs, theme, setTheme, onTrouve, onAnnuler,
     if (!elargi && secondes >= ATTENTE_AVANT_ELARGIR) setElargi(true)
   }, [elargi, secondes, relache, proposition, patiente, prefs.cherche])
 
+  // Quand on propose l'autre genre : combien de personnes du genre voulu sont en ligne (et occupées)
+  useEffect(() => {
+    if (!proposition && !patiente) return
+    let actif = true
+    const lire = () =>
+      api
+        .enLigne(prefs.zone)
+        .then((r) => {
+          if (!actif || !r) return
+          let n = voulu === 'femme' ? r.femmes : r.hommes
+          if (typeof n !== 'number') return
+          if (prefs.genre === voulu) n -= 1 // ne pas se compter soi-même
+          setNbVoulu(Math.max(0, n))
+        })
+        .catch(() => {})
+    lire()
+    const t = setInterval(lire, 15000)
+    return () => {
+      actif = false
+      clearInterval(t)
+    }
+  }, [proposition, patiente, voulu, prefs.genre, prefs.zone])
+
+  const fem = voulu === 'femme'
+  const phraseOccupes =
+    nbVoulu === null
+      ? fem ? 'Toutes les femmes sont prises pour l’instant.' : 'Tous les hommes sont pris pour l’instant.'
+      : nbVoulu === 0
+        ? fem ? 'Aucune femme n’est libre pour l’instant.' : 'Aucun homme n’est libre pour l’instant.'
+        : nbVoulu === 1
+          ? fem ? 'La seule femme en ligne est déjà en discussion.' : 'Le seul homme en ligne est déjà en discussion.'
+          : fem ? `Les ${nbVoulu} femmes en ligne sont toutes en discussion.` : `Les ${nbVoulu} hommes en ligne sont tous en discussion.`
+
   return (
     <div className="ecran large">
       <EnTete theme={theme} setTheme={setTheme} zone={prefs.zone} />
@@ -95,7 +129,7 @@ export default function Recherche({ prefs, theme, setTheme, onTrouve, onAnnuler,
         {erreur && <div className="message-info" style={{ marginTop: 24 }}>{erreur}</div>}
         {!erreur && proposition && !relache && !patiente && (
           <div className="carte-action choix-genre" style={{ marginTop: 24 }}>
-            <b>{voulu === 'femme' ? 'Toutes les femmes sont prises pour l’instant.' : 'Tous les hommes sont pris pour l’instant.'}</b>
+            <b>{phraseOccupes}</b>
             <div className="mt petit" style={{ marginTop: 4 }}>
               Tu veux discuter avec {autre === 'femme' ? 'une femme' : 'un homme'} ou patienter ?
             </div>
@@ -109,7 +143,8 @@ export default function Recherche({ prefs, theme, setTheme, onTrouve, onAnnuler,
         )}
         {!erreur && patiente && !relache && (
           <div className="message-info" style={{ marginTop: 24 }}>
-            On continue de chercher {voulu === 'femme' ? 'une femme' : 'un homme'}.{' '}
+            On continue de chercher {fem ? 'une femme' : 'un homme'}
+            {nbVoulu > 0 ? ` (${nbVoulu} en ligne, ${nbVoulu === 1 ? (fem ? 'occupée' : 'occupé') : fem ? 'toutes occupées' : 'tous occupés'} pour l’instant)` : ''}.{' '}
             <button className="lien" onClick={() => setRelache(true)}>
               Finalement, discuter avec {autre === 'femme' ? 'une femme' : 'un homme'}
             </button>

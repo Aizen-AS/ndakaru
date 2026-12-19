@@ -8,7 +8,7 @@ import { estVerifie } from '../lib/humain.js'
 import PanneauVerification from '../Verification.jsx'
 
 // Le nombre réel de personnes en ligne ne s'affiche qu'à partir de ce seuil.
-export const SEUIL_EN_LIGNE = 100
+export const SEUIL_EN_LIGNE = 20
 
 export function EnTete({ theme, setTheme, zone }) {
   const [nb, setNb] = useState(null)
