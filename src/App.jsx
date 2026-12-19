@@ -108,6 +108,8 @@ export default function App() {
         <Fin
           {...commun}
           fin={vue}
+          reprises={reprises}
+          onRejoindre={rejoindre}
           onRelancer={() => setVue({ nom: 'recherche' })}
           onAccueil={() => setVue({ nom: 'accueil' })}
         />

@@ -14,7 +14,7 @@ const TITRES = {
   mineur_autre: ['Discussion arrêtée', 'L\'autre personne semble avoir moins de 18 ans. Tu peux la signaler.'],
 }
 
-export default function Fin({ prefs, theme, setTheme, fin, onRelancer, onAccueil }) {
+export default function Fin({ prefs, theme, setTheme, fin, onRelancer, onAccueil, reprises, onRejoindre }) {
   const [avis, setAvis] = useState(0)
   const [signaler, setSignaler] = useState(false)
   const [signale, setSignale] = useState(Boolean(fin.signale))
@@ -28,7 +28,7 @@ export default function Fin({ prefs, theme, setTheme, fin, onRelancer, onAccueil
 
   return (
     <div className="ecran large">
-      <EnTete theme={theme} setTheme={setTheme} zone={prefs.zone} />
+      <EnTete theme={theme} setTheme={setTheme} zone={prefs.zone} reprises={reprises} onRejoindre={onRejoindre} />
       <div className="corps centre etroit" style={{ paddingTop: 40 }}>
         <h2 style={{ fontSize: 22, margin: '0 0 6px' }}>{titre}</h2>
         {sous && <div className="mt">{sous}</div>}
