@@ -433,3 +433,11 @@ kbd { display: none; font-family: inherit; font-size: 11px; font-weight: 600; co
 .reponse-fermer:hover { background: var(--sf2); color: var(--tx); }
 :root[data-theme='clair'] .reponse-barre { box-shadow: inset 0 0 0 1px var(--ln); }
 @media (min-width: 900px) { .reponse-barre { margin: 0 24px; } }
+
+.stats-cartes.deux { margin-top: 10px; }
+.repart { display: flex; height: 12px; border-radius: 6px; overflow: hidden; margin: 10px 0 6px; background: var(--sf2); }
+.repart > div { transition: width .4s; }
+.repart-leg { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.repart-leg span:first-child { color: #3b82f6; } .repart-leg span:last-child { color: #ec4899; }
+.file-liste { display: grid; grid-template-columns: 1fr; gap: 3px; font-size: 12.5px; color: var(--mt); margin-top: 6px; }
+.file-liste span { display: flex; justify-content: space-between; } .file-liste b { color: var(--tx); }

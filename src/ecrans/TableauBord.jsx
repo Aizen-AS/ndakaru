@@ -22,6 +22,8 @@ const PERIODES = [
 const MESURES = [
   ['discussion', 'Discussions'],
   ['visiteur', 'Visiteurs'],
+  ['entree_homme', 'Hommes en discussion'],
+  ['entree_femme', 'Femmes en discussion'],
   ['messages', 'Messages'],
   ['jeu', 'Parties de jeux'],
   ['contact_envoye', 'Contacts envoyés'],
@@ -80,6 +82,8 @@ function Direct() {
     ['Sur le site', v('site'), 'Accueil ou page de présentation'],
     ['Nouvelles discussions', v('debut_derniere_heure'), 'Dans la dernière heure'],
   ]
+  const file = d?.file || {}
+  const f = (k) => file[k] || 0
   const depuis = maj ? Math.round((Date.now() - maj) / 1000) : null
   return (
     <>
@@ -98,6 +102,48 @@ function Direct() {
           </div>
         ))}
       </div>
+      <div className="stats-cartes deux">
+        <div className="carte">
+          <div className="mt petit">Hommes en ligne</div>
+          <div className="stat-chiffre">{v('hommes')}</div>
+          <div className="mt mini">dont {v('hommes_discussion')} en discussion</div>
+        </div>
+        <div className="carte">
+          <div className="mt petit">Femmes en ligne</div>
+          <div className="stat-chiffre">{v('femmes')}</div>
+          <div className="mt mini">dont {v('femmes_discussion')} en discussion</div>
+        </div>
+        <div className="carte">
+          <div className="mt petit">Répartition</div>
+          <Repartition h={d?.hommes || 0} f={d?.femmes || 0} />
+          <div className="mt mini">{v('genre_inconnu')} visiteur(s) n’ont pas encore choisi</div>
+        </div>
+        <div className="carte">
+          <div className="mt petit">Dans la file d’attente</div>
+          <div className="file-liste">
+            <span>Hommes → femme <b>{f('homme>femme')}</b></span>
+            <span>Hommes → homme <b>{f('homme>homme')}</b></span>
+            <span>Hommes → peu importe <b>{f('homme>tous')}</b></span>
+            <span>Femmes → homme <b>{f('femme>homme')}</b></span>
+            <span>Femmes → femme <b>{f('femme>femme')}</b></span>
+            <span>Femmes → peu importe <b>{f('femme>tous')}</b></span>
+          </div>
+        </div>
+      </div>
+    </>
+  )
+}
+
+function Repartition({ h, f }) {
+  const t = h + f
+  const ph = t ? Math.round((h / t) * 100) : 0
+  return (
+    <>
+      <div className="repart">
+        <div style={{ width: `${t ? ph : 50}%`, background: 'var(--h, #3b82f6)' }} />
+        <div style={{ width: `${t ? 100 - ph : 50}%`, background: 'var(--f, #ec4899)' }} />
+      </div>
+      <div className="repart-leg"><span>{t ? ph : 0}% hommes</span><span>{t ? 100 - ph : 0}% femmes</span></div>
     </>
   )
 }
@@ -166,6 +212,8 @@ function Periode() {
   const cartes = [
     ['Visiteurs', total('visiteur')],
     ['Discussions', total('discussion')],
+    ['Hommes entrés en discussion', total('entree_homme')],
+    ['Femmes entrées en discussion', total('entree_femme')],
     ['Durée moyenne', dureeTexte(dureeMoy)],
     ['Messages par discussion', msgMoy.toFixed(1)],
     ['Contacts demandés', total('contact_demande')],
@@ -259,7 +307,7 @@ function Periode() {
           <div className="carte" style={{ overflowX: 'auto' }}>
             <table className="stats-table">
               <thead>
-                <tr><th>{pas === 'heure' ? 'Heure' : 'Jour'}</th><th>Visiteurs</th><th>Discussions</th><th>Durée moy.</th><th>Messages</th><th>Contacts</th><th>Jeux</th></tr>
+                <tr><th>{pas === 'heure' ? 'Heure' : 'Jour'}</th><th>Visiteurs</th><th>Discussions</th><th>Hommes</th><th>Femmes</th><th>Durée moy.</th><th>Messages</th><th>Contacts</th><th>Jeux</th></tr>
               </thead>
               <tbody>
                 {[...lignes].reverse().map((l) => (
@@ -267,6 +315,8 @@ function Periode() {
                     <td>{libelle(l.t)}</td>
                     <td>{v(l, 'visiteur')}</td>
                     <td>{v(l, 'discussion')}</td>
+                    <td>{v(l, 'entree_homme')}</td>
+                    <td>{v(l, 'entree_femme')}</td>
                     <td>{v(l, 'fin') ? dureeTexte(v(l, 'fin', 'somme') / v(l, 'fin')) : '–'}</td>
                     <td>{v(l, 'messages', 'somme')}</td>
                     <td>{v(l, 'contact_envoye')}</td>
@@ -278,7 +328,7 @@ function Periode() {
           </div>
           <p className="mt petit">
             Heures de Dakar. Le détail par heure existe depuis le 18 décembre 2026 ; avant cette date, seules les données par jour sont disponibles.
-            Visiteurs par heure = premières visites du jour faites pendant cette heure. Aucune donnée personnelle.
+            Visiteurs par heure = premières visites du jour faites pendant cette heure. Hommes / femmes = personnes entrées en discussion (compté depuis le 19 décembre 2026 à 2h). Aucune donnée personnelle.
           </p>
         </>
       )}

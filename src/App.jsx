@@ -43,11 +43,11 @@ export default function App() {
   useEffect(() => {
     if (vue.nom === 'discussion') return
     const etat = vue.nom === 'recherche' ? 'recherche' : 'site'
-    const signaler = () => { if (!document.hidden) api.ping(ZONE_UNIQUE, etat) }
+    const signaler = () => { if (!document.hidden) api.ping(ZONE_UNIQUE, etat, null, etat === 'recherche' ? prefs.genre : null) }
     signaler()
     const t = setInterval(signaler, 30000)
     return () => clearInterval(t)
-  }, [vue.nom])
+  }, [vue.nom, prefs.genre])
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme

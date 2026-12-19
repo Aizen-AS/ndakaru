@@ -200,8 +200,8 @@ export default function Discussion({ prefs, salon, onFin, onSuivant, onQuitter }
       }
     }, 20000)
 
-    const ping = setInterval(() => api.ping(prefs.zone, 'discussion', salon.salon), 30000)
-    api.ping(prefs.zone, 'discussion', salon.salon)
+    const ping = setInterval(() => api.ping(prefs.zone, 'discussion', salon.salon, prefs.genre), 30000)
+    api.ping(prefs.zone, 'discussion', salon.salon, prefs.genre)
 
     const avantDepart = () => {
       ch.send({ type: 'broadcast', event: 'quitte', payload: {} })
