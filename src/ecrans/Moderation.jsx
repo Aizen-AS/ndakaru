@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../lib/api.js'
 import { MOTIFS } from './Signaler.jsx'
 import TableauBord from './TableauBord.jsx'
+import Exclusions from './Exclusions.jsx'
 
 const NOM_MOTIF = Object.fromEntries(MOTIFS)
 
@@ -76,11 +77,12 @@ export default function Moderation() {
         <button className="lien" onClick={() => supabase.auth.signOut()}>Déconnexion</button>
       </div>
       <div className="seg" style={{ marginTop: 14 }}>
-        {[['stats', 'Tableau de bord'], ['signalements', 'Signalements']].map(([v, l]) => (
+        {[['stats', 'Tableau de bord'], ['signalements', 'Signalements'], ['exclusions', 'Exclusions']].map(([v, l]) => (
           <button key={v} className={onglet === v ? 'on' : ''} onClick={() => setOnglet(v)}>{l}</button>
         ))}
       </div>
       {onglet === 'stats' && <TableauBord />}
+      {onglet === 'exclusions' && <Exclusions />}
       {onglet === 'signalements' && <>
       <div className="seg" style={{ marginTop: 10 }}>
         {[['nouveau', 'À traiter'], ['exclu', 'Exclus'], ['classe', 'Classés']].map(([v, l]) => (

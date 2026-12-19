@@ -1,0 +1,2 @@
+-- Appliquée le 19/12/2026 (« moderation_exclusions ») : toutes les exclusions levées (jusqu_a = now()),
+-- mod_exclusions(), mod_lever(id), mod_lever_tout() réservées aux modérateurs.
