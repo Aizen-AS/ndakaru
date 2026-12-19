@@ -69,7 +69,7 @@ export default function Accueil({ prefs, setPrefs, theme, setTheme, onCommencer,
           <div className="mt">Sans compte. Les messages disparaissent à la fin.</div>
           <ul className="atouts">
             <li><b>🤝 Garder contact</b><span>Fais une demande : si l’autre accepte, il t’envoie son contact.</span></li>
-            <li><b>🎲 21 jeux à deux</b><span>Unoo (cartes), Puissance 4, Morpion, Quiz, Mémoire, Réflexes et plus.</span></li>
+            <li><b>🎲 22 jeux à deux</b><span>Unoo (cartes), Puissance 4, Morpion, Quiz, Mémoire, Réflexes et plus.</span></li>
             <li><b>⚑ Signalement</b><span>Les insultes sont masquées, les abus exclus.</span></li>
           </ul>
         </div>

@@ -65,6 +65,20 @@ export default function Discussion({ prefs, salon, restaurer, onFin, onSuivant, 
   const majInvitation = (id, etat) => setMessages((l) => l.map((m) => (m.invitation?.id === id ? { ...m, invitation: { ...m.invitation, etat } } : m)))
   const envoyerEvt = (event, payload) => canal.current?.send({ type: 'broadcast', event, payload }).catch(() => {})
 
+  // Réactions : { moi: emoji | null, lui: emoji | null } sur chaque message
+  const majReaction = (mid, qui, e) =>
+    setMessages((l) => {
+      const n = l.map((m) => (m.mid === mid ? { ...m, reac: { ...(m.reac || {}), [qui]: e } } : m))
+      messagesRef.current = n
+      return n
+    })
+  const reagir = (m, e) => {
+    if (termine.current || !m.mid) return
+    const nouveau = m.reac?.moi === e ? null : e
+    majReaction(m.mid, 'moi', nouveau)
+    envoyerEvt('react', { mid: m.mid, e: nouveau })
+  }
+
   const nouvelId = () => Math.random().toString(36).slice(2, 12)
   const ajouter = (m) => {
     setMessages((l) => {
@@ -184,6 +198,11 @@ export default function Discussion({ prefs, salon, restaurer, onFin, onSuivant, 
         } else if (jeuRef.current?.id === p.id) {
           abonnesJeu.current.forEach((f) => f(p))
         }
+      })
+      .on('broadcast', { event: 'react' }, ({ payload: p }) => {
+        if (termine.current || !p || typeof p.mid !== 'string') return
+        const e = REACTIONS.includes(p.e) ? p.e : null
+        majReaction(p.mid.slice(0, 20), 'lui', e)
       })
       .on('broadcast', { event: 'ecrit' }, () => {
         setEcrit(true)
@@ -466,7 +485,7 @@ export default function Discussion({ prefs, salon, restaurer, onFin, onSuivant, 
           ) : m.de === 'sys' ? (
             <div key={m.id} className={`sys ${m.alerte ? 'alerte' : ''}`}>{m.texte}</div>
           ) : (
-            <Message key={m.id} m={m} eclaire={eclaire === m.mid} onRepondre={() => repondreA(m)} onCitation={allerA} />
+            <Message key={m.id} m={m} eclaire={eclaire === m.mid} onRepondre={() => repondreA(m)} onCitation={allerA} onReagir={(e) => reagir(m, e)} />
           ),
         )}
       </div>
@@ -553,13 +572,28 @@ export default function Discussion({ prefs, salon, restaurer, onFin, onSuivant, 
 }
 
 // Bulle de message avec citation, bouton « Répondre » (ordinateur) et glisser vers la droite (téléphone)
-function Message({ m, eclaire, onRepondre, onCitation }) {
+const REACTIONS = ['❤️', '😂', '😮', '😢', '🙏', '👍']
+
+// Bulle de message : citation, répondre (glisser / bouton / double-clic), réagir (appui long / bouton)
+function Message({ m, eclaire, onRepondre, onCitation, onReagir }) {
   const [dx, setDx] = useState(0)
+  const [menu, setMenu] = useState(false)
+  const [copie, setCopie] = useState(false)
   const depart = useRef(null)
+  const appui = useRef(null)
   const moi = m.de === 'moi'
+  const annulerAppui = () => clearTimeout(appui.current)
   const debut = (e) => {
     const t = e.touches[0]
     depart.current = { x: t.clientX, y: t.clientY, actif: null }
+    annulerAppui()
+    appui.current = setTimeout(() => {
+      if (depart.current && !depart.current.actif) {
+        depart.current.long = true
+        setMenu(true)
+        if (navigator.vibrate) navigator.vibrate(20)
+      }
+    }, 450)
   }
   const bouge = (e) => {
     const d = depart.current
@@ -567,13 +601,16 @@ function Message({ m, eclaire, onRepondre, onCitation }) {
     const t = e.touches[0]
     const x = t.clientX - d.x
     const y = t.clientY - d.y
+    if (Math.abs(x) > 10 || Math.abs(y) > 10) annulerAppui()
     if (d.actif === null && (Math.abs(x) > 8 || Math.abs(y) > 8)) d.actif = x > 0 && Math.abs(x) > Math.abs(y) * 1.5
     if (d.actif) {
       d.dx = Math.max(0, Math.min(80, x))
       setDx(d.dx)
     }
   }
-  const fin = () => {
+  const fin = (e) => {
+    annulerAppui()
+    if (depart.current?.long && e?.cancelable) e.preventDefault()
     if ((depart.current?.dx || 0) > 55) {
       onRepondre()
       if (navigator.vibrate) navigator.vibrate(15)
@@ -581,31 +618,66 @@ function Message({ m, eclaire, onRepondre, onCitation }) {
     depart.current = null
     setDx(0)
   }
-  const bouton = (
-    <button className="bt-repondre" aria-label="Répondre" title="Répondre" onClick={onRepondre}>↩</button>
+  const choisir = (e) => {
+    onReagir(e)
+    setMenu(false)
+  }
+  const copier = () => {
+    navigator.clipboard?.writeText(m.texte).then(() => {
+      setCopie(true)
+      setTimeout(() => { setCopie(false); setMenu(false) }, 700)
+    }).catch(() => setMenu(false))
+  }
+  const boutons = (
+    <div className="bts-msg">
+      <button className="bt-repondre" aria-label="Réagir" title="Réagir" onClick={() => setMenu((x) => !x)}>🙂</button>
+      <button className="bt-repondre" aria-label="Répondre" title="Répondre" onClick={onRepondre}>↩</button>
+    </div>
   )
+  const reacs = [m.reac?.moi, m.reac?.lui].filter(Boolean)
   return (
-    <div className={`ligne-msg ${moi ? 'a-moi' : 'a-lui'}${eclaire ? ' eclaire' : ''}`} data-mid={m.mid}>
-      {moi && bouton}
-      <div
-        className={`bulle ${moi ? 'moi' : 'lui'}`}
-        style={dx ? { transform: `translateX(${dx}px)`, transition: 'none' } : undefined}
-        onTouchStart={debut}
-        onTouchMove={bouge}
-        onTouchEnd={fin}
-        onTouchCancel={fin}
-        onDoubleClick={onRepondre}
-      >
-        {dx > 20 && <span className="indice-repondre" style={{ opacity: Math.min(1, dx / 55) }}>↩</span>}
-        {m.rep && (
-          <button className="citation" onClick={() => onCitation(m.rep.id)}>
-            <b>{m.rep.de === 'moi' ? 'Toi' : m.rep.de === 'autre' ? 'L’autre' : 'Message'}</b>
-            <span>{m.rep.texte}</span>
+    <div className={`ligne-msg ${moi ? 'a-moi' : 'a-lui'}${eclaire ? ' eclaire' : ''}${reacs.length ? ' avec-reac' : ''}`} data-mid={m.mid}>
+      {moi && boutons}
+      <div className="bulle-zone">
+        {menu && (
+          <>
+            <div className="voile-reac" onClick={() => setMenu(false)} onTouchStart={(e) => { e.stopPropagation(); setMenu(false) }} />
+            <div className={`menu-reac ${moi ? 'a-droite' : 'a-gauche'}`} role="menu">
+              {REACTIONS.map((e) => (
+                <button key={e} className={m.reac?.moi === e ? 'on' : ''} onClick={() => choisir(e)} aria-label={`Réagir ${e}`}>{e}</button>
+              ))}
+              <span className="sep" />
+              <button className="txt" onClick={() => { setMenu(false); onRepondre() }}>↩</button>
+              <button className="txt" onClick={copier}>{copie ? '✓' : '⧉'}</button>
+            </div>
+          </>
+        )}
+        <div
+          className={`bulle ${moi ? 'moi' : 'lui'}`}
+          style={dx ? { transform: `translateX(${dx}px)`, transition: 'none' } : undefined}
+          onTouchStart={debut}
+          onTouchMove={bouge}
+          onTouchEnd={fin}
+          onTouchCancel={fin}
+          onDoubleClick={onRepondre}
+          onContextMenu={(e) => { e.preventDefault(); setMenu(true) }}
+        >
+          {dx > 20 && <span className="indice-repondre" style={{ opacity: Math.min(1, dx / 55) }}>↩</span>}
+          {m.rep && (
+            <button className="citation" onClick={() => onCitation(m.rep.id)}>
+              <b>{m.rep.de === 'moi' ? 'Toi' : m.rep.de === 'autre' ? 'L’autre' : 'Message'}</b>
+              <span>{m.rep.texte}</span>
+            </button>
+          )}
+          {m.texte}
+        </div>
+        {reacs.length > 0 && (
+          <button className="reacs" onClick={() => setMenu(true)} aria-label="Réactions">
+            {reacs[0] === reacs[1] ? <>{reacs[0]}<em>2</em></> : reacs.map((e, i) => <span key={i}>{e}</span>)}
           </button>
         )}
-        {m.texte}
       </div>
-      {!moi && bouton}
+      {!moi && boutons}
     </div>
   )
 }

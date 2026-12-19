@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { analyser } from '../lib/filtre.js'
 import { pris, melanger } from './jeuxOutils.js'
-import { JeuJamais, JeuVerite, JeuComplete, JeuCalcul, JeuReflexes, JeuDrapeaux, JeuGeant, JeuCarres, JeuMemoire, JeuBenn } from './Jeux2.jsx'
+import { JeuJamais, JeuVerite, JeuComplete, JeuCalcul, JeuReflexes, JeuDrapeaux, JeuGeant, JeuCarres, JeuMemoire, JeuBenn, JeuActionVerite } from './Jeux2.jsx'
 
 // Jeux à deux. Les coups passent par le même canal que les messages.
 // Chaque partie : { id, type, inviteur (bool), graine }
@@ -12,6 +12,7 @@ export const JEUX = {
   brise: { nom: 'Brise-glace', detail: 'Des questions pour vraiment se connaître.', cat: 'parler' },
   verites: { nom: '2 vérités, 1 mensonge', detail: 'Trouve le mensonge parmi trois phrases.', cat: 'parler' },
   jamais: { nom: 'Je n’ai jamais…', detail: 'Déjà fait ou jamais ? Vous comparez.', cat: 'parler' },
+  aov: { nom: 'Action ou vérité', detail: 'Chacun son tour : action ou vérité ? L’autre écrit le défi ou la question.', cat: 'parler' },
   verite: { nom: 'Vérité', detail: 'Une question perso chacun son tour. On peut passer.', cat: 'parler' },
   complete: { nom: 'Complète la phrase', detail: 'Chacun répond, les réponses s’affichent en même temps.', cat: 'parler' },
   quiz: { nom: 'Quiz Sénégal & Afrique', detail: 'Mêmes questions, qui a le plus de points ?', cat: 'defi' },
@@ -34,11 +35,12 @@ export const NUMERO_JEU = [
   'preferes', 'accord', 'note', 'brise', 'verites', 'jamais', 'verite', 'complete',
   'quiz', 'nombre', 'pfc', 'calcul', 'reflexes', 'drapeaux',
   'morpion', 'p4', 'allumettes', 'geant', 'carres', 'memoire', 'benn',
+  'aov',
 ]
 export const numeroJeu = (type) => NUMERO_JEU.indexOf(type) + 1
 
 // Jeux affichés en premier dans la liste, dans cet ordre
-export const EN_HAUT = ['benn', 'p4', 'morpion', 'reflexes', 'pfc', 'nombre']
+export const EN_HAUT = ['benn', 'p4', 'morpion', 'aov', 'reflexes', 'pfc', 'nombre']
 
 export const CATEGORIES = [
   ['parler', 'Pour parler'],
@@ -145,7 +147,7 @@ export function PartieEnCours({ jeu, envoyer, abonner, onQuitter }) {
     preferes: JeuPreferes, accord: JeuAccord, note: JeuNote, brise: JeuBrise, quiz: JeuQuiz,
     pfc: JeuPfc, verites: JeuVerites, nombre: JeuNombre, morpion: JeuMorpion, p4: JeuP4, allumettes: JeuAllumettes,
     jamais: JeuJamais, verite: JeuVerite, complete: JeuComplete, calcul: JeuCalcul, reflexes: JeuReflexes, drapeaux: JeuDrapeaux,
-    geant: JeuGeant, carres: JeuCarres, memoire: JeuMemoire, benn: JeuBenn,
+    geant: JeuGeant, carres: JeuCarres, memoire: JeuMemoire, benn: JeuBenn, aov: JeuActionVerite,
   }[jeu.type]
 
   return (

@@ -66,7 +66,7 @@ export default function Landing({ onCommencer }) {
         <h2>Dans chaque discussion</h2>
         <div className="l-grille">
           <div className="bloc"><b>🤝 Garder contact</b><p>Fais une demande : si l’autre accepte, il t’envoie son WhatsApp, Snap ou Insta.</p></div>
-          <div className="bloc"><b>🎲 21 jeux à deux</b><p>Unoo (cartes), Puissance 4, Morpion, Quiz, Mémoire, Réflexes et plus.</p></div>
+          <div className="bloc"><b>🎲 22 jeux à deux</b><p>Unoo (cartes), Puissance 4, Morpion, Quiz, Mémoire, Réflexes et plus.</p></div>
           <div className="bloc"><b>⏭ Suivant</b><p>Pas de feeling ? Une touche et tu tombes sur quelqu’un d’autre.</p></div>
         </div>
       </section>

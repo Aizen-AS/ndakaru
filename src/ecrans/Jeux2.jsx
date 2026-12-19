@@ -37,7 +37,7 @@ export function JeuJamais({ jeu, manche, c, choisir, suite, terminer }) {
 }
 
 // ---------- Vérité ----------
-const VERITES = ["Le dernier mensonge que tu as dit ?", "Une habitude bizarre que personne ne connaît ?", "Ton plus gros regret ?", "La chose la plus folle que tu as faite pour quelqu’un ?", "Ce que tu changerais chez toi si tu pouvais ?", "Ta plus grande peur ?", "Le dernier truc qui t’a fait pleurer ?", "La pire excuse que tu as inventée ?", "Le message que tu n’oses pas envoyer ?", "Qu’est-ce que tu caches le mieux aux gens ?", "Quelle relation passée t’a le plus marqué(e), et pourquoi ?", "Qu’est-ce que tu ne pardonnes pas facilement ?", "Quand as-tu été le plus déçu(e) de toi-même ?", "Quel jugement as-tu porté sur quelqu’un et regretté ensuite ?", "Qu’est-ce qui te rend jaloux(se), honnêtement ?", "De quoi as-tu le plus honte dans ton passé ?", "Quel rêve as-tu abandonné, et pourquoi ?", "Qu’est-ce que tu n’as jamais dit à tes parents ?", "Quel est le plus gros risque que tu as pris ?", "Qu’est-ce qui te fait douter de toi ?", "Quelle partie de ta vie tu montres le moins sur les réseaux ?", "As-tu déjà trahi la confiance de quelqu’un ? Raconte.", "Qu’est-ce que tu ferais différemment si personne ne te jugeait ?", "Quel est ton plus grand complexe ?", "Quelle est la décision dont tu doutes encore aujourd’hui ?", "Qu’est-ce qui te blesse le plus facilement ?", "Quel conseil n’as-tu pas suivi et tu le regrettes ?", "Qu’attends-tu vraiment d’une relation amoureuse ?", "Quel est le pire moment de ta vie que tu acceptes de partager ?", "Qui t’a le plus aidé(e) sans le savoir ?", "Quelle croyance as-tu changée en grandissant ?", "Qu’est-ce que tu fais pour te faire pardonner ?", "Quelle est la chose la plus courageuse que tu aies faite ?", "Qu’est-ce que tu aimerais entendre de quelqu’un, sans oser le demander ?", "Quand t’es-tu senti(e) vraiment incompris(e) ?"]
+export const VERITES = ["Le dernier mensonge que tu as dit ?", "Une habitude bizarre que personne ne connaît ?", "Ton plus gros regret ?", "La chose la plus folle que tu as faite pour quelqu’un ?", "Ce que tu changerais chez toi si tu pouvais ?", "Ta plus grande peur ?", "Le dernier truc qui t’a fait pleurer ?", "La pire excuse que tu as inventée ?", "Le message que tu n’oses pas envoyer ?", "Qu’est-ce que tu caches le mieux aux gens ?", "Quelle relation passée t’a le plus marqué(e), et pourquoi ?", "Qu’est-ce que tu ne pardonnes pas facilement ?", "Quand as-tu été le plus déçu(e) de toi-même ?", "Quel jugement as-tu porté sur quelqu’un et regretté ensuite ?", "Qu’est-ce qui te rend jaloux(se), honnêtement ?", "De quoi as-tu le plus honte dans ton passé ?", "Quel rêve as-tu abandonné, et pourquoi ?", "Qu’est-ce que tu n’as jamais dit à tes parents ?", "Quel est le plus gros risque que tu as pris ?", "Qu’est-ce qui te fait douter de toi ?", "Quelle partie de ta vie tu montres le moins sur les réseaux ?", "As-tu déjà trahi la confiance de quelqu’un ? Raconte.", "Qu’est-ce que tu ferais différemment si personne ne te jugeait ?", "Quel est ton plus grand complexe ?", "Quelle est la décision dont tu doutes encore aujourd’hui ?", "Qu’est-ce qui te blesse le plus facilement ?", "Quel conseil n’as-tu pas suivi et tu le regrettes ?", "Qu’attends-tu vraiment d’une relation amoureuse ?", "Quel est le pire moment de ta vie que tu acceptes de partager ?", "Qui t’a le plus aidé(e) sans le savoir ?", "Quelle croyance as-tu changée en grandissant ?", "Qu’est-ce que tu fais pour te faire pardonner ?", "Quelle est la chose la plus courageuse que tu aies faite ?", "Qu’est-ce que tu aimerais entendre de quelqu’un, sans oser le demander ?", "Quand t’es-tu senti(e) vraiment incompris(e) ?"]
 
 export function JeuVerite({ jeu, manche, suite, jeCommence, terminer }) {
   const q = pris(VERITES, jeu.graine, manche)
@@ -575,6 +575,81 @@ export function JeuBenn({ jeu, manche, tour, jouerCoup, rejouer, jeCommence }) {
             ))}
           </div>
         </div>
+      )}
+    </>
+  )
+}
+
+// ---------- Action ou vérité ----------
+// Chacun son tour : celui dont c'est le tour choisit Action ou Vérité, l'autre écrit l'action ou la question
+// (ou prend une idée proposée). Rien n'est imposé, on peut toujours passer.
+const IDEES_ACTIONS = [
+  'Envoie le dernier emoji que tu as utilisé.', 'Fais un compliment sincère à l’autre.', 'Décris ta journée en 3 emojis.',
+  'Écris une phrase en wolof (ou en français si tu parles wolof).', 'Raconte ta pire honte en 2 phrases.',
+  'Donne les 3 dernières chansons que tu as écoutées.', 'Écris un mini-poème de 2 lignes sur cette discussion.',
+  'Écris ton prochain message TOUT EN MAJUSCULES.', 'Raconte ta meilleure blague.', 'Décris-toi en 5 mots.',
+  'Donne un surnom à l’autre.', 'Avoue ton talent caché.', 'Écris ton prochain message sans la lettre « e ».',
+  'Défends pendant 2 messages un avis que tu n’as pas.', 'Fais une déclaration d’amour… à ton plat préféré.',
+  'Raconte ton rêve le plus bizarre.', 'Écris le refrain d’une chanson que tu adores (sans la nommer), l’autre doit deviner.',
+  'Imite par écrit la façon de parler de quelqu’un de ta famille.', 'Dis la dernière chose que tu as achetée.',
+  'Envoie 3 emojis qui te représentent, l’autre devine pourquoi.',
+]
+
+export function JeuActionVerite({ manche, donnees, partager, suite, jeCommence }) {
+  const d = donnees[manche] || {}
+  const [txt, setTxt] = useState('')
+  // jeCommence = c'est moi qui réponds ce tour-ci ; l'autre écrit l'action ou la question
+  const repondant = jeCommence
+  const choix = repondant ? d.moi_c : d.lui_c // 0 = action, 1 = vérité
+  const question = repondant ? d.lui_q : d.moi_q
+  const idee = () => {
+    const liste = choix === 0 ? IDEES_ACTIONS : VERITES
+    setTxt(liste[Math.floor(Math.random() * liste.length)])
+  }
+  const envoyerQ = () => {
+    const t = analyser(txt.trim().slice(0, 200)).texte
+    if (!t) return
+    partager(manche, 'q', t)
+    setTxt('')
+  }
+  const titre = choix === 0 ? 'Action' : 'Vérité'
+  return (
+    <>
+      <div className="mt petit centre">{repondant ? 'À toi de jouer 🫣' : 'Au tour de l’autre 👀'}</div>
+      {choix === undefined ? (
+        repondant ? (
+          <>
+            <div className="jeu-q centre">Action ou vérité ?</div>
+            <div className="jeu-choix">
+              <button className="jeu-bt" onClick={() => partager(manche, 'c', 0)}>🔥 Action</button>
+              <button className="jeu-bt" onClick={() => partager(manche, 'c', 1)}>💬 Vérité</button>
+            </div>
+          </>
+        ) : (
+          <Info>L’autre choisit entre action et vérité…</Info>
+        )
+      ) : question === undefined ? (
+        repondant ? (
+          <Info>Tu as choisi <b>{titre}</b>. L’autre écrit {choix === 0 ? 'ton action' : 'ta question'}…</Info>
+        ) : (
+          <>
+            <div className="jeu-q centre">L’autre a choisi <b>{titre}</b> {choix === 0 ? '🔥' : '💬'}</div>
+            <div className="mt petit centre">{choix === 0 ? 'Écris l’action qu’il ou elle doit faire.' : 'Écris ta question.'}</div>
+            <div className="ligne" style={{ marginTop: 8 }}>
+              <input className="jeu-input" value={txt} maxLength={200} placeholder={choix === 0 ? 'Son action…' : 'Ta question…'}
+                onChange={(e) => setTxt(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && envoyerQ()} />
+              <button className="cta petit-bt" disabled={!txt.trim()} onClick={envoyerQ}>OK</button>
+            </div>
+            <button className="lien petit" style={{ marginTop: 6 }} onClick={idee}>💡 Pas d’idée ? Proposer {choix === 0 ? 'une action' : 'une question'}</button>
+          </>
+        )
+      ) : (
+        <>
+          <div className="mt petit centre">{titre} {choix === 0 ? '🔥' : '💬'}</div>
+          <div className="jeu-q grand">{question}</div>
+          <Info>{repondant ? 'Réponds dans la discussion. Tu as le droit de passer.' : 'Attends sa réponse dans la discussion 👀'}</Info>
+          <Suite onClick={suite}>Tour suivant</Suite>
+        </>
       )}
     </>
   )
