@@ -38,7 +38,7 @@ export const NUMERO_JEU = [
 export const numeroJeu = (type) => NUMERO_JEU.indexOf(type) + 1
 
 // Jeux affichés en premier dans la liste, dans cet ordre
-export const EN_HAUT = ['benn', 'p4', 'morpion']
+export const EN_HAUT = ['benn', 'p4', 'morpion', 'reflexes', 'pfc', 'nombre']
 
 export const CATEGORIES = [
   ['parler', 'Pour parler'],
