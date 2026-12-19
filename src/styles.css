@@ -448,3 +448,17 @@ kbd { display: none; font-family: inherit; font-size: 11px; font-weight: 600; co
 .carte.excl b::first-letter { text-transform: uppercase; }
 .carte.excl > button { flex: none; width: auto; padding: 10px 22px; }
 .alerte-ip { color: #e8590c; font-weight: 600; }
+
+/* Reprendre une discussion */
+.haut-boutons { display: flex; align-items: center; gap: 8px; }
+.rond-txt { width: auto !important; padding: 0 14px 0 12px; gap: 6px; border-radius: 999px !important; font-size: 17px; display: inline-flex; align-items: center; }
+.rond-lib { font-size: 13.5px; font-weight: 700; }
+.rond-txt.attente { box-shadow: inset 0 0 0 2px var(--ac); }
+.cloche { position: relative; font-size: 18px; }
+.cloche .pastille { position: absolute; top: -3px; right: -3px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 10px; background: var(--ac); color: #1a0e08; font-size: 11.5px; font-weight: 800; display: flex; align-items: center; justify-content: center; animation: pulse-pastille 1.6s ease-in-out infinite; }
+@keyframes pulse-pastille { 50% { transform: scale(1.15); } }
+.apercu-reprise { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; padding: 12px; border-radius: 16px; background: var(--bg); max-height: 180px; overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 30px); mask-image: linear-gradient(to bottom, transparent 0, #000 30px); }
+.apercu-reprise .bulle { font-size: 14px; padding: 8px 12px; max-width: 85%; }
+.note-reprise { width: 100%; margin-top: 6px; resize: none; background: var(--bg); color: var(--tx); border: 1px solid var(--ln); border-radius: 14px; padding: 10px 12px; font: inherit; font-size: 15px; }
+.note-recue { margin: 8px 0 4px; padding: 8px 12px; border-left: 3px solid var(--ac); background: var(--bg); border-radius: 10px; font-size: 14.5px; }
+.message-info.alerte { color: #e8590c; }

@@ -6,11 +6,12 @@ import Reglages from './Reglages.jsx'
 import { preparerSon } from '../lib/appareil.js'
 import { estVerifie } from '../lib/humain.js'
 import PanneauVerification from '../Verification.jsx'
+import { BoutonsReprise } from './Reprise.jsx'
 
 // Le nombre réel de personnes en ligne ne s'affiche qu'à partir de ce seuil.
 export const SEUIL_EN_LIGNE = 20
 
-export function EnTete({ theme, setTheme, zone }) {
+export function EnTete({ theme, setTheme, zone, reprises, onRejoindre }) {
   const [nb, setNb] = useState(null)
   const [reglages, setReglages] = useState(false)
   useEffect(() => {
@@ -35,13 +36,16 @@ export function EnTete({ theme, setTheme, zone }) {
           </div>
         )}
       </div>
-      <button className="rond" aria-label="Réglages" onClick={() => setReglages(true)}>⚙</button>
+      <div className="haut-boutons">
+        {reprises && <BoutonsReprise reprises={reprises} onRejoindre={onRejoindre} />}
+        <button className="rond" aria-label="Réglages" onClick={() => setReglages(true)}>⚙</button>
+      </div>
       {reglages && <Reglages theme={theme} setTheme={setTheme} onFermer={() => setReglages(false)} />}
     </div>
   )
 }
 
-export default function Accueil({ prefs, setPrefs, theme, setTheme, onCommencer, exclu, verifier }) {
+export default function Accueil({ prefs, setPrefs, theme, setTheme, onCommencer, exclu, verifier, reprises, onRejoindre }) {
   const [interets, setInterets] = useState(false)
   const [verif, setVerif] = useState(Boolean(verifier))
   const maj = (champ, valeur) => setPrefs({ ...prefs, [champ]: valeur })
@@ -56,7 +60,7 @@ export default function Accueil({ prefs, setPrefs, theme, setTheme, onCommencer,
 
   return (
     <div className="ecran large">
-      <EnTete theme={theme} setTheme={setTheme} zone={prefs.zone} />
+      <EnTete theme={theme} setTheme={setTheme} zone={prefs.zone} reprises={reprises} onRejoindre={onRejoindre} />
       <div className="corps accueil">
         <div className="accueil-intro">
           <h1 className="titre">Parle à quelqu'un<br />au hasard.</h1>

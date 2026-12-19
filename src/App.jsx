@@ -7,6 +7,8 @@ import Fin from './ecrans/Fin.jsx'
 import Landing from './ecrans/Landing.jsx'
 import { ZONE_UNIQUE } from './lib/zones.js'
 import Invitation from './ecrans/Invitation.jsx'
+import { lireEnCours, lireDerniere, oublierDerniere } from './lib/reprise.js'
+import useReprises from './lib/useReprises.js'
 
 const PREFS_DEFAUT = { genre: null, cherche: 'tous', zone: ZONE_UNIQUE, interets: [] }
 
@@ -22,6 +24,9 @@ export default function App() {
   const [vue, setVue] = useState(() => {
     // Lien d'invitation : ?i=CODE
     const code = new URLSearchParams(window.location.search).get('i')
+    // Actualisation pendant une discussion : on y retourne directement
+    const enCours = lireEnCours()
+    if (enCours) return { nom: 'discussion', salon: enCours.salon, restaurer: { messages: enCours.messages, debut: enCours.debut } }
     if (code && /^[A-Z0-9]{4,12}$/i.test(code)) {
       window.history.replaceState(null, '', window.location.pathname)
       return { nom: 'invitation', code }
@@ -57,6 +62,15 @@ export default function App() {
 
   const commun = { prefs, setPrefs, theme, setTheme }
 
+  // Reprendre la dernière discussion sur demande (accueil uniquement pour l'affichage)
+  const rejoindre = (salon, demande) => {
+    const d = lireDerniere()
+    const messages = d?.salon?.salon === salon.salon ? d.messages : []
+    oublierDerniere()
+    setVue({ nom: 'discussion', salon, restaurer: { messages, demande: true } })
+  }
+  const reprises = useReprises({ actif: ['accueil', 'recherche', 'fin'].includes(vue.nom), onAcceptee: rejoindre })
+
   switch (vue.nom) {
     case 'invitation':
       return (
@@ -83,6 +97,7 @@ export default function App() {
           key={vue.salon.salon}
           {...commun}
           salon={vue.salon}
+          restaurer={vue.restaurer}
           onFin={(fin) => setVue({ nom: 'fin', ...fin, salon: vue.salon })}
           onSuivant={() => setVue({ nom: 'recherche' })}
           onQuitter={() => setVue({ nom: 'accueil' })}
@@ -100,6 +115,6 @@ export default function App() {
     case 'landing':
       return <Landing onCommencer={() => setVue({ nom: 'accueil' })} />
     default:
-      return <Accueil key={vue.verifier ? 'v' : 'a'} {...commun} exclu={vue.exclu} verifier={vue.verifier} onCommencer={() => setVue({ nom: 'recherche' })} />
+      return <Accueil key={vue.verifier ? 'v' : 'a'} {...commun} reprises={reprises} onRejoindre={rejoindre} exclu={vue.exclu} verifier={vue.verifier} onCommencer={() => setVue({ nom: 'recherche' })} />
   }
 }

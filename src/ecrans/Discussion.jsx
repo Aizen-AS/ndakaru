@@ -6,8 +6,9 @@ import { alerteMessage } from '../lib/appareil.js'
 import Panneau from '../Panneau.jsx'
 import { JEUX, CATEGORIES, CarteInvitation, PartieEnCours } from './Jeux.jsx'
 import { PanneauContact, FicheContact } from './Contact.jsx'
+import { sauverEnCours, finirEnCours, RETOUR_AUTO_MS } from '../lib/reprise.js'
 
-const ABSENCE_MAX = 10000 // ms avant de considérer que l'autre est parti
+const ABSENCE_MAX = RETOUR_AUTO_MS // l'autre a peut-être actualisé : on lui laisse 1 min pour revenir
 
 function qui(salon) {
   const g = salon.partenaire?.genre
@@ -17,8 +18,15 @@ function qui(salon) {
   return debut
 }
 
-export default function Discussion({ prefs, salon, onFin, onSuivant, onQuitter }) {
-  const [messages, setMessages] = useState([])
+export default function Discussion({ prefs, salon, restaurer, onFin, onSuivant, onQuitter }) {
+  const initiaux = () => {
+    if (!restaurer?.messages?.length) return []
+    return [
+      ...restaurer.messages.map((m, i) => ({ ...m, id: `r${i}` })),
+      { id: 'reprise', de: 'sys', texte: restaurer.demande ? 'Discussion reprise 👋 Tes anciens messages sont au-dessus.' : 'Te revoilà 👋 La discussion continue.' },
+    ]
+  }
+  const [messages, setMessages] = useState(initiaux)
   const [texte, setTexte] = useState('')
   const [ecrit, setEcrit] = useState(false)
   const [statut, setStatut] = useState('connexion')
@@ -28,11 +36,12 @@ export default function Discussion({ prefs, salon, onFin, onSuivant, onQuitter }
   const [reponse, setReponse] = useState(null) // { id, texte, de }
   const [eclaire, setEclaire] = useState(null)
   const zoneSaisie = useRef(null)
-  const messagesRef = useRef([])
+  const messagesRef = useRef(messages)
   const canal = useRef(null)
+  const pause = useRef(false)
   const termine = useRef(false)
   const fil = useRef(null)
-  const transcription = useRef([])
+  const transcription = useRef((restaurer?.messages || []).map((m) => ({ de: m.de, texte: m.texte, t: '' })).slice(-60))
   const dernierEnvoi = useRef([])
   const timers = useRef({})
   const autre = salon.role === 'a' ? 'b' : 'a'
@@ -68,7 +77,7 @@ export default function Discussion({ prefs, salon, onFin, onSuivant, onQuitter }
   }
 
   // Statistiques anonymes : durée et nombre de messages envoyés
-  const debutDiscussion = useRef(0)
+  const debutDiscussion = useRef(restaurer?.debut || 0)
   const nbEnvoyes = useRef(0)
   const statsEnvoyees = useRef(false)
   const envoyerStats = () => {
@@ -82,6 +91,7 @@ export default function Discussion({ prefs, salon, onFin, onSuivant, onQuitter }
     if (termine.current) return
     termine.current = true
     envoyerStats()
+    finirEnCours(raison, salon, messagesRef.current)
     if (prevenir && canal.current) {
       canal.current.send({ type: 'broadcast', event: 'quitte', payload: {} }).catch(() => {})
     }
@@ -97,6 +107,15 @@ export default function Discussion({ prefs, salon, onFin, onSuivant, onQuitter }
     })
     canal.current = ch
     let vu = false
+    const perdre = () => {
+      if (termine.current) return
+      setStatut('perdu')
+      clearTimeout(timers.current.absent)
+      timers.current.absent = setTimeout(() => {
+        const f = terminer('perdu', false)
+        if (f) onFin(f)
+      }, ABSENCE_MAX)
+    }
 
     ch.on('broadcast', { event: 'msg' }, ({ payload }) => {
       if (termine.current) return
@@ -166,6 +185,12 @@ export default function Discussion({ prefs, salon, onFin, onSuivant, onQuitter }
         clearTimeout(timers.current.ecrit)
         timers.current.ecrit = setTimeout(() => setEcrit(false), 3500)
       })
+      .on('broadcast', { event: 'pause' }, () => {
+        if (termine.current) return
+        if (!pause.current) ajouter({ de: 'sys', texte: 'L’autre s’est déconnecté. On attend son retour (1 min max)…' })
+        pause.current = true
+        perdre()
+      })
       .on('broadcast', { event: 'quitte' }, () => {
         const f = terminer('parti', false)
         if (f) onFin(f)
@@ -175,15 +200,12 @@ export default function Discussion({ prefs, salon, onFin, onSuivant, onQuitter }
         if (present) {
           vu = true
           clearTimeout(timers.current.absent)
+          if (pause.current) ajouter({ de: 'sys', texte: 'L’autre est de retour 👋' })
+          pause.current = false
           setStatut('ok')
           if (!debutDiscussion.current) debutDiscussion.current = Date.now()
         } else if (vu && !termine.current) {
-          setStatut('perdu')
-          clearTimeout(timers.current.absent)
-          timers.current.absent = setTimeout(() => {
-            const f = terminer('perdu', false)
-            if (f) onFin(f)
-          }, ABSENCE_MAX)
+          perdre()
         }
       })
       .subscribe(async (s) => {
@@ -198,23 +220,40 @@ export default function Discussion({ prefs, salon, onFin, onSuivant, onQuitter }
         const f = terminer('perdu', false)
         if (f) onFin(f)
       }
-    }, 20000)
+    }, restaurer ? 45000 : 20000)
 
     const ping = setInterval(() => api.ping(prefs.zone, 'discussion', salon.salon, prefs.genre), 30000)
     api.ping(prefs.zone, 'discussion', salon.salon, prefs.genre)
 
+    // Page fermée ou actualisée : on prévient l'autre qu'on revient peut-être (pas « quitte »)
     const avantDepart = () => {
-      ch.send({ type: 'broadcast', event: 'quitte', payload: {} })
+      if (termine.current) return
+      sauverEnCours(salon, messagesRef.current, debutDiscussion.current)
+      ch.send({ type: 'broadcast', event: 'pause', payload: {} })
     }
     window.addEventListener('pagehide', avantDepart)
+    // Demander confirmation avant d'actualiser ou de fermer pendant une discussion
+    const confirmerDepart = (e) => {
+      if (termine.current) return
+      e.preventDefault()
+      e.returnValue = ''
+    }
+    window.addEventListener('beforeunload', confirmerDepart)
+    // Sauvegarde régulière pour pouvoir revenir après une actualisation
+    const garde = setInterval(() => {
+      if (!termine.current) sauverEnCours(salon, messagesRef.current, debutDiscussion.current)
+    }, 4000)
 
     return () => {
       clearInterval(ping)
       Object.values(timers.current).forEach(clearTimeout)
       window.removeEventListener('pagehide', avantDepart)
+      window.removeEventListener('beforeunload', confirmerDepart)
+      clearInterval(garde)
       if (!termine.current) {
         termine.current = true
         envoyerStats()
+        finirEnCours('quitte', salon, messagesRef.current)
         ch.send({ type: 'broadcast', event: 'quitte', payload: {} }).catch(() => {})
         setTimeout(() => supabase.removeChannel(ch), 300)
       }
@@ -225,6 +264,11 @@ export default function Discussion({ prefs, salon, onFin, onSuivant, onQuitter }
   useEffect(() => {
     if (fil.current) fil.current.scrollTop = fil.current.scrollHeight
   }, [messages, ecrit])
+
+  useEffect(() => {
+    if (!termine.current) sauverEnCours(salon, messages, debutDiscussion.current)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [messages])
 
   const majDemande = (id, etat) => setMessages((l) => l.map((m) => (m.demande?.id === id ? { ...m, demande: { ...m.demande, etat } } : m)))
 

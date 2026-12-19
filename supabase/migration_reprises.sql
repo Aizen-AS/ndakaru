@@ -1,0 +1,2 @@
+-- Appliquée le 19/12/2026 (« reprises_discussion ») : table reprises, demander_reprise, mes_reprises,
+-- repondre_reprise (dernière discussion seulement, 1 demande, 20 min, bloquée si signalement ou exclusion).

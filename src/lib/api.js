@@ -52,6 +52,10 @@ export const api = {
   ping: (ville, etat = 'discussion', salon = null, genre = null) =>
     rpc('ping3', { p_token: jeton(), p_ville: ville, p_etat: etat, p_salon: salon, p_genre: genre }).catch(() => {}),
   enLigne: (ville) => rpc('en_ligne', { p_ville: ville }),
+  // Reprendre la dernière discussion
+  demanderReprise: (salon, note) => rpc('demander_reprise', { p_token: jeton(), p_salon: salon, p_note: note }),
+  mesReprises: () => rpc('mes_reprises', { p_token: jeton() }),
+  repondreReprise: (id, accepte) => rpc('repondre_reprise', { p_token: jeton(), p_id: id, p_accepte: accepte }),
   avis: (salon, valeur) => rpc('donner_avis', { p_token: jeton(), p_salon: salon, p_valeur: valeur }),
   // Invitation d'un ami pendant l'attente
   creerInvitation: () => rpc('creer_invitation', { p_token: jeton() }),
