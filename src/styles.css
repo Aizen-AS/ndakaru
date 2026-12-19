@@ -453,7 +453,7 @@ kbd { display: none; font-family: inherit; font-size: 11px; font-weight: 600; co
 .haut-boutons { display: flex; align-items: center; gap: 8px; }
 .rond-txt { width: auto !important; padding: 0 14px 0 12px; gap: 6px; border-radius: 999px !important; font-size: 17px; display: inline-flex; align-items: center; }
 .rond-lib { font-size: 13.5px; font-weight: 700; }
-.rond-txt.attente { box-shadow: inset 0 0 0 2px var(--ac); }
+
 .cloche { position: relative; font-size: 18px; }
 .cloche .pastille { position: absolute; top: -3px; right: -3px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 10px; background: var(--ac); color: #1a0e08; font-size: 11.5px; font-weight: 800; display: flex; align-items: center; justify-content: center; animation: pulse-pastille 1.6s ease-in-out infinite; }
 @keyframes pulse-pastille { 50% { transform: scale(1.15); } }
@@ -471,4 +471,4 @@ kbd { display: none; font-family: inherit; font-size: 11px; font-weight: 600; co
 :root[data-theme='clair'] .estimations { box-shadow: inset 0 0 0 1px var(--ln); }
 
 .rond-reprise { font-size: 19px; line-height: 1; }
-.rond-reprise.attente { box-shadow: inset 0 0 0 2px var(--ac); }
+.rond-reprise.demande-en-cours { box-shadow: inset 0 0 0 2px var(--ac); }
