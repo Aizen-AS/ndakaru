@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { api } from '../lib/api.js'
+import { supabase, topicPerso, api } from '../lib/api.js'
 import { EnTete } from './Accueil.jsx'
 import { alerteTrouve } from '../lib/appareil.js'
 import { oublierVerification } from '../lib/humain.js'
@@ -34,30 +34,25 @@ export default function Recherche({ prefs, theme, setTheme, onTrouve, onAnnuler,
   const fini = useRef(false)
   const debutPortee = useRef(0)
 
-  // Entrée dans la file (et de nouveau si on élargit)
+  // Entrée dans la file (et de nouveau si on change de critère).
+  // 1) on écoute son canal personnel (le serveur y annonce la mise en relation),
+  // 2) un seul appel à rejoindre, 3) puis une vérification toutes les ~10 s en secours.
   useEffect(() => {
     fini.current = false
     debutPortee.current = Date.now()
     let poll
     let arret = false
-    // Interrogation l'une après l'autre (jamais deux requêtes en même temps), plus espacée si le serveur est lent
-    let delai = 2500
-    const suivant = () => {
+    let canal = null
+    const suivant = (delai = 10000 + (Math.random() * 4000 - 2000)) => {
       if (arret || fini.current) return
+      clearTimeout(poll)
       poll = setTimeout(() => {
-        if (document.hidden) return suivant()
-        const t0 = Date.now()
         api
           .etat()
-          .then((r) => {
-            delai = Date.now() - t0 > 3000 ? Math.min(delai * 1.5, 8000) : 2500
-            traiter(r)
-          })
-          .catch(() => {
-            delai = Math.min(delai * 2, 10000)
-          })
-          .finally(suivant)
-      }, delai + Math.random() * 500)
+          .then(traiter)
+          .catch(() => {})
+          .finally(() => suivant())
+      }, delai)
     }
     const traiter = (r) => {
       if (fini.current || !r) return
@@ -81,19 +76,50 @@ export default function Recherche({ prefs, theme, setTheme, onTrouve, onAnnuler,
         clearTimeout(poll)
         setErreur('Tu as lancé beaucoup de discussions en peu de temps. Réessaie dans un moment.')
       } else if (r.statut === 'aucun') {
+        // la place a expiré (ex. connexion coupée) : on se remet dans la file, en gardant sa place si possible
         api.rejoindre(prefsEffectives, elargi).then(traiter).catch(() => {})
       }
     }
-    api
-      .rejoindre(prefsEffectives, elargi)
-      .then((r) => {
-        traiter(r)
-        if (!fini.current) suivant()
+    // Annonce instantanée : on confirme auprès du serveur (qui libère la place), sinon on utilise l'annonce
+    const surAnnonce = (payload) => {
+      if (fini.current) return
+      api
+        .etat()
+        .then((r) => traiter(r?.statut === 'trouve' ? r : payload))
+        .catch(() => traiter(payload))
+    }
+    const lancer = () =>
+      api
+        .rejoindre(prefsEffectives, elargi)
+        .then((r) => {
+          traiter(r)
+          if (!fini.current) suivant()
+        })
+        .catch(() => setErreur('Connexion impossible. Vérifie ton réseau puis réessaie.'))
+
+    topicPerso()
+      .then((topic) => {
+        if (arret) return
+        let parti = false
+        const demarrer = () => {
+          if (parti || arret) return
+          parti = true
+          lancer()
+        }
+        canal = supabase.channel(topic, { config: { broadcast: { self: false } } })
+        canal
+          .on('broadcast', { event: 'trouve' }, ({ payload }) => payload?.statut === 'trouve' && surAnnonce(payload))
+          .subscribe((st) => {
+            if (st === 'SUBSCRIBED') demarrer()
+          })
+        // si Realtime tarde, on lance quand même (le serveur sera interrogé toutes les 10 s)
+        setTimeout(demarrer, 3000)
       })
-      .catch(() => setErreur('Connexion impossible. Vérifie ton réseau puis réessaie.'))
+      .catch(() => lancer())
     return () => {
       arret = true
       clearTimeout(poll)
+      if (canal) supabase.removeChannel(canal)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [elargi, relache])

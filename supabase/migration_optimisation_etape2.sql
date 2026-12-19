@@ -1,0 +1,5 @@
+-- Appliquée le 19/12/2026 (étape 2 du plan d'optimisation) :
+-- opti_mise_en_relation_push : _notifier (realtime.send sur 'u:'||sha256('rt:'||hash)), _apparier (mise en relation aussi depuis etat),
+--   rejoindre garde la place (depuis), ne perd plus une mise en relation, prévient le partenaire ; invitations : hôte prévenu
+-- securite_ip_et_zone_ok : _ip() lit d'abord cf-connecting-ip ; _zone_ok search_path vide
+-- Fonction verifier-humain : répond ok sans toucher la base (vérification désactivée)

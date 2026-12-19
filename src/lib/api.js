@@ -30,6 +30,16 @@ export function jeton() {
   return t
 }
 
+// Canal Realtime personnel : 'u:' + sha256('rt:' + sha256(jeton)), calculé comme sur le serveur.
+// Le serveur y envoie « trouve » dès qu'une mise en relation est faite.
+const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('')
+const sha256 = async (t) => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))
+let topicCache = null
+export async function topicPerso() {
+  if (!topicCache) topicCache = 'u:' + (await sha256('rt:' + (await sha256(jeton()))))
+  return topicCache
+}
+
 async function rpc(nom, args) {
   const { data, error } = await supabase.rpc(nom, args)
   if (error) throw error
