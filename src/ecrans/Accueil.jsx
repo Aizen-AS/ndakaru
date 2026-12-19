@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from '../lib/api.js'
-import { INTERETS } from '../lib/zones.js'
+import { INTERETS, DIASPORA_ACTIVE } from '../lib/zones.js'
 import Panneau from '../Panneau.jsx'
 import Reglages from './Reglages.jsx'
 import { preparerSon } from '../lib/appareil.js'
@@ -95,6 +95,8 @@ export default function Accueil({ prefs, setPrefs, theme, setTheme, onCommencer,
           <button className={prefs.cherche === 'tous' ? 'on' : ''} onClick={() => maj('cherche', 'tous')}>Peu importe</button>
         </div>
 
+        {DIASPORA_ACTIVE && (
+          <>
         <div className="lab">JE VIS</div>
         <div className="seg">
           <button className={prefs.zone !== 'Diaspora' ? 'on' : ''} onClick={() => maj('zone', 'Sénégal')}>🇸🇳 Au Sénégal</button>
@@ -107,6 +109,8 @@ export default function Accueil({ prefs, setPrefs, theme, setTheme, onCommencer,
           <button className={prefs.cible === 'diaspora' ? 'on' : ''} onClick={() => maj('cible', 'diaspora')}>Diaspora</button>
           <button className={!prefs.cible || prefs.cible === 'tous' ? 'on' : ''} onClick={() => maj('cible', 'tous')}>Peu importe</button>
         </div>
+          </>
+        )}
 
         <button className="lien interets" onClick={() => setInterets(true)}>
           ✦ Centres d'intérêt{' '}
