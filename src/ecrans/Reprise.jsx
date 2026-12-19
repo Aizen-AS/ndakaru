@@ -25,12 +25,12 @@ export function BoutonsReprise({ reprises, onRejoindre }) {
     <>
       {derniere && (
         <button
-          className={`rond rond-txt${maDemande?.statut === 'attente' ? ' attente' : ''}`}
+          className={`rond rond-reprise${maDemande?.statut === 'attente' ? ' attente' : ''}`}
           aria-label="Dernière discussion"
           title="Reprendre ta dernière discussion"
           onClick={() => setOuvert('derniere')}
         >
-          ↩<span className="rond-lib">Dernière</span>
+          ↩️
         </button>
       )}
       {recues.length > 0 && (
