@@ -8,6 +8,14 @@ import BoutonInviter from '../Inviter.jsx'
 const ATTENTE_AVANT_ELARGIR = 20 // secondes dans sa zone avant d'élargir à tout le monde (sans l'annoncer)
 const ATTENTE_AVANT_AUTRE_GENRE = 15 // secondes avant de proposer l'autre genre si personne du genre voulu n'est dispo
 
+// Temps d'attente estimé, en mots simples
+function texteAttente(sec) {
+  if (sec < 45) return 'moins d’une minute'
+  if (sec < 90) return 'environ 1 min'
+  if (sec >= 900) return 'plus de 15 min'
+  return `environ ${Math.round(sec / 60)} min`
+}
+
 export default function Recherche({ prefs, theme, setTheme, onTrouve, onAnnuler, onExclu, onRobot }) {
   const [elargi, setElargi] = useState(true) // une seule file : pas d'élargissement
   const [secondes, setSecondes] = useState(0)
@@ -16,6 +24,7 @@ export default function Recherche({ prefs, theme, setTheme, onTrouve, onAnnuler,
   const [relache, setRelache] = useState(false) // a accepté l'autre genre
   const [proposition, setProposition] = useState(false) // question affichée
   const [patiente, setPatiente] = useState(false) // a choisi de patienter
+  const [infoFile, setInfoFile] = useState({ estime: null, ralenti: false }) // estimation renvoyée par le serveur
   const [nbVoulu, setNbVoulu] = useState(null) // nombre de personnes du genre voulu en ligne (toutes occupées)
   const debutRecherche = useRef(Date.now())
   const voulu = prefs.cherche
@@ -51,6 +60,7 @@ export default function Recherche({ prefs, theme, setTheme, onTrouve, onAnnuler,
     }
     const traiter = (r) => {
       if (fini.current || !r) return
+      if (r.statut === 'attente') setInfoFile({ estime: r.estime ?? null, ralenti: Boolean(r.ralenti) })
       if (r.statut === 'trouve') {
         fini.current = true
         clearTimeout(poll)
@@ -146,6 +156,17 @@ export default function Recherche({ prefs, theme, setTheme, onTrouve, onAnnuler,
         <div className="attente" aria-hidden="true"><i /><i /><i /></div>
         <h2 style={{ fontSize: 22, margin: '24px 0 6px' }}>{erreur ? 'Oups' : 'On te trouve quelqu\'un'}</h2>
         {erreur && <div className="message-info" style={{ marginTop: 24 }}>{erreur}</div>}
+        {!erreur && !relache && prefs.cherche !== 'tous' && infoFile.estime !== null && (
+          <div className="mt petit" style={{ marginTop: 2 }}>
+            Attente estimée : <b style={{ color: 'var(--tx)' }}>{texteAttente(infoFile.estime)}</b>
+            {infoFile.estime >= 90 && <> · avec « Peu importe », c’est en général bien plus rapide</>}
+          </div>
+        )}
+        {!erreur && infoFile.ralenti && (
+          <div className="message-info" style={{ marginTop: 16 }}>
+            Tu as passé plusieurs personnes très vite. Pendant quelques minutes, les autres passent avant toi 🙂 Prends le temps de dire bonjour !
+          </div>
+        )}
         {!erreur && proposition && !relache && !patiente && (
           <div className="carte-action choix-genre" style={{ marginTop: 24 }}>
             <b>{phraseOccupes}</b>

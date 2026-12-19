@@ -90,6 +90,10 @@ export default function Discussion({ prefs, salon, restaurer, onFin, onSuivant, 
   const terminer = (raison, prevenir = true) => {
     if (termine.current) return
     termine.current = true
+    // « Zap » : quitter soi-même une discussion de moins de 20 s (3 zaps en 10 min = fin de file 3 min)
+    if ((raison === 'suivant' || raison === 'quitte') && debutDiscussion.current && Date.now() - debutDiscussion.current < 20000 && !restaurer) {
+      api.compter('zap')
+    }
     envoyerStats()
     finirEnCours(raison, salon, messagesRef.current)
     if (prevenir && canal.current) {

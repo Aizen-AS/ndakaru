@@ -1,0 +1,4 @@
+-- Appliquée le 19/12/2026 (« file_juste_zappeurs_estimation ») :
+-- file : le plus ancien en attente d'abord (+15 s d'avance par centre d'intérêt commun), pénalisés en dernier ;
+-- zap = quitter une discussion de moins de 20 s ; 3 zaps en 10 min = 3 min en fin de file ;
+-- etat renvoie estime (secondes) et rang.
