@@ -26,7 +26,7 @@ export const JEUX = {
   geant: { nom: 'Morpion géant', detail: 'Grille 10 × 10 : aligne 5 symboles.', cat: 'plateau' },
   carres: { nom: 'Points et carrés', detail: 'Ferme le plus de carrés. Un carré fermé = rejouer.', cat: 'plateau' },
   memoire: { nom: 'Mémoire', detail: 'Retrouve les paires, chacun son tour.', cat: 'plateau' },
-  benn: { nom: 'Benn 🃏', detail: 'Jeu de cartes : même couleur ou même symbole, +2, +4, joker. Vide ta main le premier.', cat: 'plateau' },
+  benn: { nom: 'Unoo 🃏', detail: 'Jeu de cartes : même couleur ou même symbole, +2, +4, joker. Vide ta main le premier.', cat: 'plateau' },
 }
 
 // Numéro fixe de chaque jeu pour les statistiques (ne jamais réordonner : ajouter les nouveaux à la fin)
@@ -36,6 +36,9 @@ export const NUMERO_JEU = [
   'morpion', 'p4', 'allumettes', 'geant', 'carres', 'memoire', 'benn',
 ]
 export const numeroJeu = (type) => NUMERO_JEU.indexOf(type) + 1
+
+// Jeux affichés en premier dans la liste, dans cet ordre
+export const EN_HAUT = ['benn', 'p4', 'morpion']
 
 export const CATEGORIES = [
   ['parler', 'Pour parler'],
