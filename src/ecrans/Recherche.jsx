@@ -141,8 +141,10 @@ export default function Recherche({ prefs, theme, setTheme, onTrouve, onAnnuler,
   }, [proposition, patiente, voulu, prefs.genre, prefs.zone])
 
   const fem = voulu === 'femme'
-  const phraseOccupes =
-    nbVoulu === null
+  const zoneTxt = prefs.cible === 'diaspora' ? ' de la diaspora' : prefs.cible === 'pays' ? ' au Sénégal' : ''
+  const phraseOccupes = zoneTxt
+    ? fem ? `Aucune femme${zoneTxt} n’est libre pour l’instant.` : `Aucun homme${zoneTxt} n’est libre pour l’instant.`
+    : nbVoulu === null
       ? fem ? 'Toutes les femmes sont prises pour l’instant.' : 'Tous les hommes sont pris pour l’instant.'
       : nbVoulu === 0
         ? fem ? 'Aucune femme n’est libre pour l’instant.' : 'Aucun homme n’est libre pour l’instant.'
@@ -161,12 +163,12 @@ export default function Recherche({ prefs, theme, setTheme, onTrouve, onAnnuler,
           <div className="estimations">
             <div className="mt mini">Attente estimée</div>
             <div className="estim-ligne">
-              <span>{prefs.cherche === 'femme' ? '👩 Une femme' : '👨 Un homme'}</span>
+              <span>{prefs.cherche === 'femme' ? '👩 Une femme' : '👨 Un homme'}{zoneTxt}</span>
               <b>{texteAttente(infoFile.estime)}</b>
             </div>
             {infoFile.estimeTous !== null && (
               <div className="estim-ligne">
-                <span>🎲 Peu importe</span>
+                <span>🎲 {zoneTxt ? "Homme ou femme" : "Peu importe"}</span>
                 <b className="vert">{texteAttente(infoFile.estimeTous)}</b>
               </div>
             )}

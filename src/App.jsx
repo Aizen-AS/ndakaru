@@ -5,19 +5,19 @@ import Recherche from './ecrans/Recherche.jsx'
 import Discussion from './ecrans/Discussion.jsx'
 import Fin from './ecrans/Fin.jsx'
 import Landing from './ecrans/Landing.jsx'
-import { ZONE_UNIQUE } from './lib/zones.js'
+import { ZONE_UNIQUE, zoneValide, cibleValide } from './lib/zones.js'
 import Invitation from './ecrans/Invitation.jsx'
 import { lireEnCours, lireDerniere, oublierDerniere } from './lib/reprise.js'
 import useReprises from './lib/useReprises.js'
 
-const PREFS_DEFAUT = { genre: null, cherche: 'tous', zone: ZONE_UNIQUE, interets: [] }
+const PREFS_DEFAUT = { genre: null, cherche: 'tous', zone: ZONE_UNIQUE, cible: 'tous', interets: [] }
 
 export default function App() {
   const [prefs, setPrefs] = useState(() => {
     const p = { ...PREFS_DEFAUT, ...lire('ndk-prefs', {}) }
     delete p.ville
     delete p.portee
-    return { ...p, zone: ZONE_UNIQUE }
+    return { ...p, zone: zoneValide(p.zone), cible: cibleValide(p.cible) }
   })
   const [theme, setTheme] = useState(() => lire('ndk-theme-v2', 'clair'))
   // Nouveaux visiteurs : landing d'abord. Habitués (choix déjà faits) : directement l'accueil.
@@ -48,11 +48,11 @@ export default function App() {
   useEffect(() => {
     if (vue.nom === 'discussion') return
     const etat = vue.nom === 'recherche' ? 'recherche' : 'site'
-    const signaler = () => { if (!document.hidden) api.ping(ZONE_UNIQUE, etat, null, etat === 'recherche' ? prefs.genre : null) }
+    const signaler = () => { if (!document.hidden) api.ping(prefs.zone, etat, null, etat === 'recherche' ? prefs.genre : null) }
     signaler()
     const t = setInterval(signaler, 45000)
     return () => clearInterval(t)
-  }, [vue.nom, prefs.genre])
+  }, [vue.nom, prefs.genre, prefs.zone])
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme

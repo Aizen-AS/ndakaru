@@ -1,0 +1,3 @@
+-- Appliquée le 19/12/2026 (« filtre_diaspora », « attente_portee_diaspora ») :
+-- p_ville = où vit la personne (Sénégal | Diaspora), p_portee = qui elle veut (tous | pays | diaspora ; 'senegal' = ancien code = tous)
+-- _zone_ok(cible, zone) ; etat : rang et estimation tiennent compte de la zone.

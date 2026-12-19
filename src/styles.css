@@ -466,6 +466,6 @@ kbd { display: none; font-family: inherit; font-size: 11px; font-weight: 600; co
 /* Temps d'attente estimés (recherche) */
 .estimations { margin: 10px auto 0; max-width: 320px; background: var(--sf); border-radius: 16px; padding: 10px 14px; text-align: left; }
 .estim-ligne { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14.5px; padding: 4px 0; }
-.estim-ligne b { font-weight: 800; }
+.estim-ligne b { font-weight: 800; white-space: nowrap; }
 .estim-ligne b.vert { color: #14857a; }
 :root[data-theme='clair'] .estimations { box-shadow: inset 0 0 0 1px var(--ln); }

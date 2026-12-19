@@ -95,6 +95,19 @@ export default function Accueil({ prefs, setPrefs, theme, setTheme, onCommencer,
           <button className={prefs.cherche === 'tous' ? 'on' : ''} onClick={() => maj('cherche', 'tous')}>Peu importe</button>
         </div>
 
+        <div className="lab">JE VIS</div>
+        <div className="seg">
+          <button className={prefs.zone !== 'Diaspora' ? 'on' : ''} onClick={() => maj('zone', 'Sénégal')}>🇸🇳 Au Sénégal</button>
+          <button className={prefs.zone === 'Diaspora' ? 'on' : ''} onClick={() => maj('zone', 'Diaspora')}>🌍 Diaspora</button>
+        </div>
+
+        <div className="lab">PARLER À QUELQU’UN</div>
+        <div className="seg">
+          <button className={prefs.cible === 'pays' ? 'on' : ''} onClick={() => maj('cible', 'pays')}>Au Sénégal</button>
+          <button className={prefs.cible === 'diaspora' ? 'on' : ''} onClick={() => maj('cible', 'diaspora')}>Diaspora</button>
+          <button className={!prefs.cible || prefs.cible === 'tous' ? 'on' : ''} onClick={() => maj('cible', 'tous')}>Peu importe</button>
+        </div>
+
         <button className="lien interets" onClick={() => setInterets(true)}>
           ✦ Centres d'intérêt{' '}
           <span style={{ color: 'var(--tx)' }}>

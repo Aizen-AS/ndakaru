@@ -15,6 +15,7 @@ function qui(salon) {
   const debut = g === 'homme' ? 'Un homme' : g === 'femme' ? 'Une femme' : 'Quelqu\'un'
   const z = salon.partenaire?.ville
   if (z === 'Invitation') return 'Ton ami(e) 👥'
+  if (z === 'Diaspora') return `${debut} · 🌍 Diaspora`
   return debut
 }
 
