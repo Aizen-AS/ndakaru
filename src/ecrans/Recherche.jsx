@@ -12,9 +12,13 @@ export default function Recherche({ prefs, theme, setTheme, onTrouve, onAnnuler,
   const [elargi, setElargi] = useState(true) // une seule file : pas d'élargissement
   const [secondes, setSecondes] = useState(0)
   const [erreur, setErreur] = useState('')
-  // Genre voulu indisponible : on l'annonce et on accepte tout le monde
-  const [relache, setRelache] = useState(false)
+  // Genre voulu indisponible : on propose l'autre genre, la personne choisit
+  const [relache, setRelache] = useState(false) // a accepté l'autre genre
+  const [proposition, setProposition] = useState(false) // question affichée
+  const [patiente, setPatiente] = useState(false) // a choisi de patienter
   const debutRecherche = useRef(Date.now())
+  const voulu = prefs.cherche
+  const autre = voulu === 'femme' ? 'homme' : 'femme'
   const prefsEffectives = relache ? { ...prefs, cherche: 'tous' } : prefs
   const fini = useRef(false)
   const debutPortee = useRef(0)
@@ -78,9 +82,9 @@ export default function Recherche({ prefs, theme, setTheme, onTrouve, onAnnuler,
   }, [])
 
   useEffect(() => {
-    if (!relache && prefs.cherche !== 'tous' && Date.now() - debutRecherche.current >= ATTENTE_AVANT_AUTRE_GENRE * 1000) setRelache(true)
+    if (!relache && !patiente && !proposition && prefs.cherche !== 'tous' && Date.now() - debutRecherche.current >= ATTENTE_AVANT_AUTRE_GENRE * 1000) setProposition(true)
     if (!elargi && secondes >= ATTENTE_AVANT_ELARGIR) setElargi(true)
-  }, [elargi, secondes, relache, prefs.cherche])
+  }, [elargi, secondes, relache, proposition, patiente, prefs.cherche])
 
   return (
     <div className="ecran large">
@@ -89,11 +93,31 @@ export default function Recherche({ prefs, theme, setTheme, onTrouve, onAnnuler,
         <div className="attente" aria-hidden="true"><i /><i /><i /></div>
         <h2 style={{ fontSize: 22, margin: '24px 0 6px' }}>{erreur ? 'Oups' : 'On te trouve quelqu\'un'}</h2>
         {erreur && <div className="message-info" style={{ marginTop: 24 }}>{erreur}</div>}
+        {!erreur && proposition && !relache && !patiente && (
+          <div className="carte-action choix-genre" style={{ marginTop: 24 }}>
+            <b>{voulu === 'femme' ? 'Toutes les femmes sont prises pour l’instant.' : 'Tous les hommes sont pris pour l’instant.'}</b>
+            <div className="mt petit" style={{ marginTop: 4 }}>
+              Tu veux discuter avec {autre === 'femme' ? 'une femme' : 'un homme'} ou patienter ?
+            </div>
+            <div className="ligne" style={{ marginTop: 12 }}>
+              <button className="sec petit-bt" style={{ flex: 1 }} onClick={() => setPatiente(true)}>Patienter</button>
+              <button className="cta petit-bt" style={{ flex: 1 }} onClick={() => setRelache(true)}>
+                Discuter avec {autre === 'femme' ? 'une femme' : 'un homme'}
+              </button>
+            </div>
+          </div>
+        )}
+        {!erreur && patiente && !relache && (
+          <div className="message-info" style={{ marginTop: 24 }}>
+            On continue de chercher {voulu === 'femme' ? 'une femme' : 'un homme'}.{' '}
+            <button className="lien" onClick={() => setRelache(true)}>
+              Finalement, discuter avec {autre === 'femme' ? 'une femme' : 'un homme'}
+            </button>
+          </div>
+        )}
         {!erreur && relache && (
           <div className="message-info" style={{ marginTop: 24 }}>
-            {prefs.cherche === 'femme'
-              ? 'Pas de femme disponible pour l’instant. On te met avec un homme.'
-              : 'Pas d’homme disponible pour l’instant. On te met avec une femme.'}
+            C’est noté : on te met avec la première personne disponible.
           </div>
         )}
         {!erreur && (
